@@ -1,0 +1,50 @@
+# ===== BÍ MẬT: tuyệt đối không đưa lên git =====
+.env
+.env.*
+!.env.example
+client_secret*.json
+youtube_token.json
+*token*.json
+pages.json
+names.txt
+
+# ===== Dữ liệu chạy của chương trình =====
+jobs.db
+jobs.db-*
+inbox/
+done/
+work/
+drafts/
+renders/
+stick/
+backgrounds/
+*.log
+
+# ===== Video, âm thanh, ảnh sinh ra (nặng) =====
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+music/
+voices/
+models/
+*.onnx
+*.onnx.json
+
+# ===== Python =====
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# ===== Hệ điều hành và trình soạn thảo =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

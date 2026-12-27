@@ -1,0 +1,6 @@
+# Cài thêm để AI vẽ nền tranh (python main.py aibg). Không bắt buộc.
+torch>=2.2
+diffusers>=0.27
+transformers>=4.40
+accelerate>=0.30
+safetensors>=0.4

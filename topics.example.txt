@@ -1,0 +1,5 @@
+# Chủ đề truyện của bạn, mỗi dòng một chủ đề. Đổi tên file này thành topics.txt.
+# Chương trình lấy lần lượt từ trên xuống, chủ đề nào đã dùng thì bỏ qua. Hết thì AI tự nghĩ chủ đề mới.
+chú mèo lười nhất thế giới
+anh chàng quên mang ví khi đi ăn
+chiếc ô thần kỳ ngày mưa
