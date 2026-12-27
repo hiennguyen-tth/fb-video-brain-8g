@@ -140,11 +140,13 @@ RECAP_BG_VOLUME = _float("RECAP_BG_VOLUME", "0.12")
 RECAP_GAP_SECONDS = _float("RECAP_GAP_SECONDS", "0.4")
 RECAP_SUBS = _bool("RECAP_SUBS", "true")
 # Dòng để trống trong .env (vd "TTS_VOICE=") được coi như chưa đặt, dùng giá trị mặc định
-TTS_ENGINE = (_get("TTS_ENGINE") or "piper").lower()    # piper | say
-TTS_VOICE = _get("TTS_VOICE") or "vi_VN-vais1000-medium"
+# Giọng đọc: VieNeu-TTS chạy local (pip install vieneu). TTS_ENGINE=say để dùng giọng có sẵn của macOS.
+TTS_ENGINE = {"piper": "vieneu"}.get((_get("TTS_ENGINE") or "vieneu").lower(), (_get("TTS_ENGINE") or "vieneu").lower())  # vieneu | say
+_voice = _get("TTS_VOICE")
+TTS_VOICE = "" if _voice.startswith(("vi_VN", "vi-VN")) else _voice   # tên giọng Piper cũ trong .env thì bỏ qua; để trống = giọng mặc định
+TTS_MODE = _get("TTS_MODE")   # để trống = v3turbo (48 kHz, CPU). Máy yếu thử TTS_MODE=v3nano
 TTS_SPEED = _float("TTS_SPEED", "1.0")  # <1 đọc nhanh hơn, >1 chậm hơn
 TTS_SAY_VOICE = _get("TTS_SAY_VOICE") or "Linh"
-TTS_SPEAKER = int(_get("TTS_SPEAKER")) if _get("TTS_SPEAKER").isdigit() else None  # giọng nhiều người nói
 
 # ----- Render -----
 RENDER_MAIN = _get("RENDER_MAIN", "auto").lower()  # auto | off

@@ -1,5 +1,5 @@
 """LỒNG TIẾNG: thay giọng nước ngoài bằng giọng đọc tiếng Việt chạy theo từng câu (kiểu thuyết minh).
-Mỗi câu phụ đề đã dịch -> đọc bằng giọng local (Piper) -> đặt đúng thời điểm câu gốc.
+Mỗi câu phụ đề đã dịch -> đọc bằng giọng local (VieNeu-TTS) -> đặt đúng thời điểm câu gốc.
 Câu đọc dài hơn câu gốc thì tự tăng tốc nhẹ cho khớp, không bao giờ chồng tiếng lên nhau."""
 import array
 import json

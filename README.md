@@ -57,7 +57,7 @@ python main.py clean               # xoá file của video đã đăng xong (--d
 | Video chính và clip lên cùng một giờ | `POST_TOGETHER=true` |
 | Không cắt clip, không làm video tóm tắt, không lồng tiếng | `CLIPS_ENABLED=false`, `RECAP_ENABLED=false`, `DUB_ENABLED=false` |
 | Model dịch riêng (khuyên dùng TranslateGemma) | `TRANSLATE_MODEL=translategemma` rồi `ollama pull translategemma` |
-| Đổi giọng đọc | `TTS_VOICE`, `TTS_SPEAKER`, `TTS_SPEED` (nghe thử bằng `voicetest`) |
+| Đổi giọng đọc | `TTS_VOICE` (mã giọng VieNeu), `TTS_SPEED`, `TTS_MODE` (nghe thử bằng `voicetest`) |
 | Dùng phụ đề có sẵn của video | `SUBS_SOURCE=auto` (đặt `whisper` để luôn để AI nghe) |
 | Gắn link Shopee vào bài người que | `STICK_LINK=false` để tắt (mặc định bật) |
 | Nhạc KHÔNG lời của bạn | bỏ file `.mp3`/`.wav` vào `music/` (dùng cho mọi video) |
@@ -173,3 +173,16 @@ Nhạc thương mại đang trend (TikTok, Spotify...) **có bản quyền**. Đ
 - **Dọn ngầm**: mỗi lần chạy, chương trình xoá video người que dựng dở bị bỏ lại, file nghe thử giọng cũ, thư mục mồ côi. Video đang chờ duyệt, nhạc bạn tạo bằng `music` và thứ vừa được ghi gần đây không bao giờ bị xoá.
 - **Thủ công**: `python main.py clean --deep` (có hỏi trước khi xoá).
 - **RAM**: model AI được đẩy ra khỏi RAM sau mỗi bước và trước khi nghỉ giữa các lượt `--every`.
+
+
+## Giọng đọc: VieNeu-TTS (chạy local)
+
+Chương trình dùng [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS), giọng đọc tiếng Việt chạy hoàn toàn trên máy bạn (CPU, không cần GPU).
+
+- Cài: `pip install -r requirements.txt` (đã có `vieneu`). Lần chạy đầu tiên mô hình tự tải về thư mục `voices/huggingface/` (cần mạng một lần), sau đó chạy offline.
+- Nghe thử mọi giọng có sẵn: `python main.py voicetest`, chọn giọng ưng ý rồi ghi mã giọng vào `.env`: `TTS_VOICE=<mã giọng>`. Để trống là giọng mặc định.
+- Đổi tốc độ: `TTS_SPEED=0.9` (nhỏ hơn 1 là đọc nhanh hơn). Máy yếu bị chậm: `TTS_MODE=v3nano`.
+- Muốn dùng giọng có sẵn của macOS thay thế: `TTS_ENGINE=say` và `TTS_SAY_VOICE=Linh`.
+- Kiểm tra giọng đang dùng: `python main.py voicecheck`.
+- Lưu ý bản quyền: xem điều khoản của mô hình bạn dùng trên trang VieNeu-TTS trước khi dùng giọng đọc cho kênh kiếm tiền.
+- Đã bỏ Piper. Dòng `TTS_VOICE=vi_VN-...` cũ trong `.env` được tự bỏ qua.
