@@ -12,26 +12,29 @@ import random
 # Dàn nhân vật cố định của kênh. Tên có chữ mèo/gấu/thỏ/chó thì chương trình tự vẽ thành đúng con vật.
 CAST = {"A": "Tí Tếu", "B": "Mít Ướt", "PANDA": "Gấu Trúc Bông", "CAT": "Mèo Mướp", "DOG": "Cún Vàng", "RABBIT": "Thỏ Bông",
         "NA": "Bé Na", "BV": "Bác Bảo Vệ", "GV": "Cô Giáo Hoa", "NOI": "Ông Nội",
-        "FOX": "Cáo Láu Cá", "TIGER": "Hổ Con Ham Ăn", "MOUSE": "Chuột Nhắt Tí"}
+        "FOX": "Cáo Láu Cá", "TIGER": "Hổ Con Ham Ăn", "MOUSE": "Chuột Nhắt Tí", "PIG": "Heo Mập"}
+# Tên đầy đủ có chữ trùng từ khoá của chương trình vẽ (Cún VÀNG -> biểu tượng tiền, Cáo Láu CÁ -> vẽ con cá, Hổ Con Ham ĂN,
+# Chuột Nhắt TÍ ...). Trong LỜI KỂ dùng tên gọi ngắn; phần nhân vật/thoại vẫn dùng tên đầy đủ.
+NARR_SHORT = {"DOG": "Cún", "FOX": "Cáo", "TIGER": "Hổ Con", "MOUSE": "Chuột Nhắt"}
 CAST_COLORS = {"tí tếu": "blue", "mít ướt": "red", "bé na": "pink", "bác bảo vệ": "gray", "cô giáo hoa": "purple", "ông nội": "green"}
 
 GAGS = [
-    {"id": "quen-o", "title": "Quên mang ô giữa trời mưa", "hook": "Trời mưa mà quên mang ô?",
-     "caption": "Đang đi thì mưa đổ ập xuống, mà ô thì để ở nhà. Nếu là bạn, bạn sẽ làm gì? Kể mình nghe với nhé!",
+    {"id": "quen-o", "title": "Quên mang ô giữa trời mưa", "hook": "Quên ô giữa trời mưa, làm sao?",
+     "caption": "Mưa đổ ập xuống mà quên mang ô, tưởng được cứu thì cái ô lại thủng lỗ chỗ. Nếu là bạn, bạn sẽ làm gì? Kể mình nghe với nhé!",
      "tags": ["#haihuoc"], "lines": [
-         "Trời đang nắng đẹp, bỗng mưa đổ ập xuống mà {A} lại quên mang ô. | rain | {A}:surprise",
-         "{A} ôm đầu chạy thục mạng đi tìm chỗ trú mưa. | rain | {A}:run",
-         "Đúng lúc đó, {B} xuất hiện và giơ cao một chiếc ô thật to. | rain | {A}:wave, {B}:wave | {B}: Vào đây nè!",
-         "Hai người vừa chen vào ô thì một cơn gió thổi lật tung cái ô. | rain | {A}:fall, {B}:surprise",
-         "Cuối cùng cả hai ướt như chuột lột, nhưng cười không ngừng. | rain | {A}:laugh, {B}:laugh"]},
+         "Trời đang nắng đẹp, bỗng mưa ập xuống mà {A} quên mang ô! | rain | {A}:surprise",
+         "{A} che đầu bằng tờ báo, chạy thục mạng tìm chỗ trú. | rain | {A}:run",
+         "Tờ báo ướt nhũn, rách tơi tả, {A} đành đứng khóc dở mếu dở. | rain | {A}:cry",
+         "Đúng lúc đó, {B} chạy tới, giơ cao một chiếc ô to đùng. | rain | {B}:wave, {A}:jump | {B}: Vào đây nè!",
+         "Hai bạn chui vào ô, nhìn lên mới thấy ô thủng lỗ chỗ như cái rổ! | rain | {A}:surprise, {B}:laugh"]},
     {"id": "meo-hop-giay", "title": "Mèo và chiếc hộp giấy", "hook": "Mua hộp to thế này làm gì?",
      "caption": "Mua hộp mới cho mèo thì mèo chỉ thích cái hộp cũ. Nhà bạn có bé mèo nào như vậy không?",
      "tags": ["#meocon"], "lines": [
          "{A} mua về một chiếc hộp giấy thật to để đựng đồ. | indoor | {A}:talk",
          "Chưa kịp mở ra thì {CAT} đã nhảy tót vào trong hộp. | indoor | {CAT}:jump, {A}:surprise",
          "{A} nài nỉ {CAT} ra ngoài nhưng bé nhất quyết không chịu. | indoor | {A}:talk, {CAT}:sit | {A}: Ra đây nào!",
-         "{A} nghĩ ra một ý tưởng: mua thêm một chiếc hộp mới tinh cho {CAT}. | indoor | {A}:think",
-         "Vậy mà {CAT} vẫn chỉ ngủ trong cái hộp cũ, còn hộp mới thì bỏ không. | indoor | {CAT}:sit, {A}:cry"]},
+         "{A} nghĩ ra ý hay: mua thêm hộp mới tinh cho {CAT}. | indoor | {A}:think",
+         "Vậy mà {CAT} vẫn ngủ trong hộp cũ, hộp mới thì bỏ không. | indoor | {CAT}:sit, {A}:cry"]},
     {"id": "nin-cuoi", "title": "Thử thách nín cười", "hook": "Ai cười trước là thua!",
      "caption": "Thử thách nín cười: ai cười trước là thua. Bạn nhịn được bao lâu? Tag người hay cười nhất nhà bạn nhé!",
      "tags": ["#haihuoc"], "lines": [
@@ -39,7 +42,7 @@ GAGS = [
          "{A} làm mặt hề thật xấu nhưng {B} vẫn nghiêm túc như tượng. | park | {A}:dance, {B}:idle",
          "{A} nhảy múa tưng bừng quanh {B}, còn {B} cắn môi cố nhịn. | park | {A}:dance, {B}:idle",
          "Bỗng {A} vấp phải hòn đá và ngã nhào xuống đất. | park | {A}:fall, {B}:surprise",
-         "{B} bật cười ha hả, nhưng {A} cũng cười ngặt nghẽo nên cả hai cùng thua. | park | {A}:laugh, {B}:laugh"]},
+         "{B} bật cười ha hả, {A} cũng cười ngặt nghẽo, cả hai cùng thua. | park | {A}:laugh, {B}:laugh"]},
     {"id": "bai-kiem-tra", "title": "Bài kiểm tra bất ngờ", "hook": "Thi mà chưa học bài?!",
      "caption": "Bài kiểm tra bất ngờ mà chưa học gì cả! Bạn đã bao giờ may mắn như bạn này chưa? Kể mình nghe nhé!",
      "tags": ["#haihuoc"], "lines": [
@@ -47,7 +50,7 @@ GAGS = [
          "{A} liếc sang thì thấy {B} đang viết lia lịa. | indoor | {A}:think, {B}:idle",
          "Thế là {A} nghĩ ra một cách: nhắm mắt lại và chọn đáp án bừa. | indoor | {A}:think",
          "Điểm số được công bố: {A} được điểm mười, may mắn đến khó tin. | indoor | {A}:jump, {B}:surprise",
-         "{B} há hốc mồm vì ghen tị, còn {A} cười toe toét suốt cả ngày. | indoor | {A}:laugh, {B}:cry"]},
+         "{B} há hốc mồm vì ghen tị, còn {A} cười toe cả ngày. | indoor | {A}:laugh, {B}:cry"]},
     {"id": "gau-truc-tuyet", "title": "Gấu trúc gặp tuyết lần đầu", "hook": "Gấu trúc gặp tuyết lần đầu!",
      "caption": "Lần đầu thấy tuyết, bé gấu trúc phấn khích hết cỡ. Bạn thích mùa đông hay mùa hè hơn? Bình luận cho mình biết nhé!",
      "tags": ["#gautruc"], "lines": [
@@ -73,21 +76,21 @@ GAGS = [
          "{A} nghĩ ra một cách: chạy thẳng vào bóng râm của cây to. | park | {A}:think",
          "Vào bóng râm thì cái bóng biến mất, {A} reo lên: Mình thắng rồi! | park | {A}:laugh"]},
     {"id": "to-mi-nong", "title": "Tô mì nóng bỏng lưỡi", "hook": "Tô mì này nóng cỡ nào?",
-     "caption": "Mì vừa nấu xong nóng bỏng lưỡi mà ai cũng muốn ăn ngay. Bạn có hay bị bỏng lưỡi như vậy không?",
+     "caption": "Mì vừa nấu xong nóng bỏng lưỡi mà ai cũng muốn ăn ngay, rồi mì bay thẳng lên trần nhà. Bạn có hay bị bỏng lưỡi như vậy không?",
      "tags": ["#vuive"], "lines": [
-         "{A} nấu một tô mì thơm lừng rồi gọi {B} đến ăn cùng. | indoor | {A}:talk, {B}:walk",
-         "{B} húp ngay một ngụm lớn và nóng đến nhảy dựng lên. | indoor | {B}:jump, {A}:laugh",
-         "{A} cười ngặt nghẽo rồi tự húp thử luôn một ngụm. | indoor | {A}:laugh, {B}:point",
-         "Mì nóng bỏng cả lưỡi, {A} kêu oai oái và chạy quanh nhà. | indoor | {A}:run, {B}:laugh",
-         "Cuối cùng cả hai ngồi thổi mì cho nguội, nhìn nhau cười tít mắt. | indoor | {A}:sit, {B}:sit"]},
-    {"id": "hop-qua", "title": "Hộp quà bí ẩn", "hook": "Ai gửi hộp quà bí ẩn này?",
-     "caption": "Một hộp quà bí ẩn trước cửa nhà, mở ra bạn thấy gì? Đoán thử xem trong hộp có gì nhé!",
+         "{A} nấu một tô mì thơm lừng rồi gọi {B} sang ăn chung. | indoor | {A}:talk, {B}:walk",
+         "{B} húp ngay một ngụm lớn, nóng quá nhảy dựng lên. | indoor | {B}:jump, {A}:laugh",
+         "{A} cười ngặt nghẽo, bảo: phải thổi cho nguội chứ! | indoor | {A}:laugh, {B}:point",
+         "{B} hít một hơi thật sâu rồi thổi, mì bay tung lên trần nhà. | indoor | {B}:surprise, {A}:surprise",
+         "Mì rơi xuống đầu {A} như cái mũ, hai bạn cười quên cả đói. | indoor | {A}:laugh, {B}:laugh"]},
+    {"id": "hop-qua", "title": "Hộp quà bí ẩn có bao nhiêu lớp", "hook": "Hộp quà này có bao nhiêu lớp?",
+     "caption": "Một hộp quà bí ẩn trước cửa, mở mãi vẫn còn hộp nhỏ hơn. Bạn đoán trong hộp cuối cùng có gì? Bình luận nhé!",
      "tags": ["#meocon"], "lines": [
-         "{A} nhìn thấy một hộp quà bí ẩn đặt trước cửa nhà. | street | {A}:surprise",
-         "{A} lắc nhẹ hộp quà và nghe thấy tiếng kêu lạ bên trong. | street | {A}:think",
-         "{A} từ từ mở nắp hộp ra, bên trong có một chú mèo con. | street | {A}:surprise, {CAT}:idle",
-         "{CAT} nhảy ra, dụi đầu vào chân {A} và kêu meo meo. | street | {CAT}:jump, {A}:laugh",
-         "Từ hôm đó, {A} có thêm một người bạn mới ở nhà. | street | {A}:wave, {CAT}:laugh"]},
+         "{A} thấy một hộp quà bí ẩn đặt trước cửa nhà. | street | {A}:surprise",
+         "{A} lắc nhẹ hộp quà, bên trong có tiếng kêu lạ. | street | {A}:think",
+         "Mở ra, bên trong lại là một hộp nhỏ hơn, rồi một hộp nữa! | street | {A}:surprise",
+         "Hộp thứ mười bé bằng quả trứng, {A} run run mở nắp. | street | {A}:think",
+         "Bên trong là {CAT} bé xíu, vừa thấy {A} đã kêu meo thật to. | street | {CAT}:jump, {A}:laugh"]},
     {"id": "ngu-som", "title": "Hứa đi ngủ sớm", "hook": "Hứa ngủ sớm mà không ngủ nổi?",
      "caption": "Hẹn đi ngủ sớm nhưng đầu óc cứ nghĩ lung tung. Bạn có hay thức khuya như vậy không? Bình luận nhé!",
      "tags": ["#vuive"], "lines": [
@@ -115,7 +118,7 @@ GAGS = [
     {"id": "me-goi-ten", "title": "Mẹ gọi cả họ tên", "hook": "Mẹ gọi cả họ tên là có chuyện!",
      "caption": "Khi mẹ gọi cả họ lẫn tên của bạn thì biết là có chuyện rồi đó. Bạn từng bị mẹ gọi như vậy chưa? Tag người hay bị mẹ gọi nhé!",
      "tags": ["#vuive"], "lines": [
-         "{A} đang chơi game rất vui thì nghe tiếng mẹ gọi vọng lên từ dưới nhà. | indoor | {A}:jump",
+         "{A} đang mải chơi game thì nghe tiếng mẹ gọi từ dưới nhà. | indoor | {A}:jump",
          "Mẹ gọi cả họ lẫn tên, {A} giật mình đứng hình như bị đóng băng. | indoor | {A}:surprise",
          "{A} vội nhớ lại xem hôm nay mình đã làm gì sai. | indoor | {A}:think",
          "Nghĩ mãi không ra, {A} đành rón rén bước xuống nhà. | indoor | {A}:walk",
@@ -136,22 +139,22 @@ GAGS = [
          "Đến lần thứ năm, {A} bật dậy hốt hoảng vì đã trễ giờ. | indoor | {A}:surprise",
          "{A} lao đi đánh răng, thay đồ và chạy ra cửa trong một nốt nhạc. | indoor | {A}:run",
          "Ra đến nơi mới nhớ ra hôm nay là ngày chủ nhật. | indoor | {A}:cry"]},
-    {"id": "nhan-tin-crush", "title": "Nhắn tin cho crush", "hook": "Nhắn tin cho crush sao khó thế?",
-     "caption": "Gõ đi gõ lại một tin nhắn mà mãi không dám gửi. Bạn đã từng như vậy chưa? Tag người hay ngại nhắn tin nhé!",
+    {"id": "nhan-tin-crush", "title": "Nhắn tin xin lỗi bạn thân", "hook": "Gõ xin lỗi mà không dám gửi!",
+     "caption": "Gõ đi gõ lại một lời xin lỗi mà mãi không dám gửi, rồi gửi nhầm cả lớp. Bạn đã từng như vậy chưa? Tag người hay ngại nói xin lỗi nhé!",
      "tags": ["#vuive"], "lines": [
-         "{A} muốn nhắn tin làm quen với crush nhưng không biết mở lời thế nào. | indoor | {A}:think",
-         "{A} gõ một câu rồi xóa, gõ câu khác rồi lại xóa. | indoor | {A}:talk",
+         "{A} lỡ làm hỏng đồ chơi của {B} nên muốn nhắn tin xin lỗi. | indoor | {A}:think",
+         "{A} gõ một câu rồi xóa, gõ câu khác lại xóa tiếp. | indoor | {A}:talk",
          "Mất cả tiếng đồng hồ, {A} mới dám bấm nút gửi. | indoor | {A}:point",
-         "Chưa đầy một giây sau, {A} hoảng hốt vì đã gửi nhầm vào nhóm lớp. | indoor | {A}:surprise",
-         "Cả lớp thả cảm xúc đầy màn hình, còn {A} chỉ biết úp mặt xuống bàn. | indoor | {A}:cry"]},
-    {"id": "muon-tien", "title": "Bạn thân mượn tiền", "hook": "Bạn thân mượn tiền, cho hay không?",
-     "caption": "Bạn thân mượn tiền rồi quên luôn không trả. Bạn sẽ nhắc khéo hay cho luôn? Bình luận cách của bạn nhé!",
+         "Gửi xong mới giật mình: tin nhắn bay thẳng vào nhóm cả lớp! | indoor | {A}:surprise",
+         "Cả lớp thả tim đầy màn hình, còn {B} nhắn lại: tớ tha lỗi rồi! | indoor | {B}:laugh, {A}:laugh | {B}: Tha lỗi rồi!"]},
+    {"id": "muon-tien", "title": "Bạn thân mượn bút chì mãi không trả", "hook": "Mượn bút mãi không trả thì sao?",
+     "caption": "Mượn cây bút chì rồi quên luôn, nhắc khéo bằng một bức vẽ siêu cưng. Bạn sẽ nhắc bạn thân thế nào? Bình luận cách của bạn nhé!",
      "tags": ["#vuive"], "lines": [
-         "{B} nhắn cho {A}: cho tớ mượn ít tiền ăn trưa nha. | indoor | {B}:talk, {A}:think | {B}: Mai tớ trả!",
-         "{A} nể bạn nên cho mượn ngay không chút do dự. | indoor | {A}:wave, {B}:jump",
-         "Một tuần sau, {B} vẫn chưa nhắc gì đến chuyện trả tiền. | indoor | {B}:idle, {A}:think",
-         "{A} nghĩ ra cách nhắc khéo: gửi cho {B} bức ảnh con heo đất. | indoor | {A}:think",
-         "{B} đỏ mặt trả tiền ngay và mời {A} thêm một ly trà sữa. | indoor | {B}:laugh, {A}:laugh"]},
+         "{B} mượn {A} một cây bút chì, hứa mai sẽ trả. | indoor | {B}:talk, {A}:wave | {B}: Mai tớ trả!",
+         "Một tuần sau, {A} vẫn chưa thấy cây bút đâu. | indoor | {A}:think, {B}:idle",
+         "{A} nhắc khéo, nhưng {B} cứ gãi đầu nhìn lên trần nhà. | indoor | {A}:talk, {B}:idle",
+         "{A} nghĩ ra cách: vẽ cây bút chì to đùng đặt lên bàn {B}. | indoor | {A}:think, {B}:surprise",
+         "{B} đỏ mặt, trả lại cây bút cùng mười cây bút mới! | indoor | {B}:jump, {A}:laugh"]},
     {"id": "thu-hai", "title": "Sáng thứ Hai uể oải", "hook": "Sáng thứ Hai là sao nhỉ?",
      "caption": "Sáng thứ Hai mà tâm hồn vẫn đang ở cuối tuần. Bạn là người thứ mấy trong hội ghét thứ Hai? Bình luận nhé!",
      "tags": ["#vuive"], "lines": [
@@ -164,18 +167,18 @@ GAGS = [
      "caption": "Hỏi ăn gì thì trả lời gì cũng được, mà món nào đề nghị cũng bị chê. Bạn có hay như vậy không? Tag người hay nói câu này nhé!",
      "tags": ["#vuive"], "lines": [
          "{A} hỏi {B} xem trưa nay hai đứa ăn gì. | street | {A}:talk, {B}:talk | {B}: Gì cũng được",
-         "{A} đề nghị ăn phở nhưng {B} lắc đầu nói hôm qua mới ăn rồi. | street | {A}:point, {B}:idle",
-         "{A} đề nghị ăn cơm, {B} lại bảo trời nóng thế này ăn cơm sao nổi. | street | {A}:point, {B}:idle",
+         "{A} đề nghị ăn phở, {B} lắc đầu: hôm qua mới ăn rồi. | street | {A}:point, {B}:idle",
+         "{A} đề nghị ăn cơm, {B} chê: trời nóng thế ăn sao nổi. | street | {A}:point, {B}:idle",
          "{A} đề nghị ăn bún, {B} vẫn lắc đầu và nói chưa thấy thèm. | street | {A}:surprise, {B}:idle",
-         "Rốt cuộc cả hai đứng giữa phố, bụng kêu ọt ọt mà vẫn chưa chọn xong món. | street | {A}:cry, {B}:laugh"]},
+         "Rốt cuộc hai bạn đứng giữa phố, bụng kêu ọt ọt mà vẫn chưa chọn xong. | street | {A}:cry, {B}:laugh"]},
     {"id": "tu-lanh-dem", "title": "Nửa đêm mở tủ lạnh", "hook": "Nửa đêm mở tủ lạnh làm gì?",
      "caption": "Nửa đêm mở tủ lạnh dù biết trong đó chẳng có gì mới. Bạn có hay làm vậy không? Tag đứa hay đói đêm nhé!",
      "tags": ["#vuive"], "lines": [
          "Nửa đêm, {A} bỗng thấy đói bụng nên rón rén đi xuống bếp. | night | {A}:walk",
-         "{A} mở tủ lạnh ra, ánh đèn sáng lên chiếu rọi gương mặt đầy hy vọng. | night | {A}:surprise",
+         "{A} mở tủ lạnh, ánh đèn sáng lên chiếu rọi gương mặt đầy hy vọng. | night | {A}:surprise",
          "Tủ lạnh chỉ có một hộp trứng và nửa trái chanh. | night | {A}:think",
          "{A} đóng tủ lại, đi một vòng quanh nhà rồi lại mở ra lần nữa. | night | {A}:walk",
-         "Vẫn là hộp trứng và nửa trái chanh, {A} đành đi ngủ với cái bụng rỗng. | night | {A}:cry"]},
+         "Vẫn hộp trứng và nửa trái chanh, {A} đành đi ngủ với bụng rỗng. | night | {A}:cry"]},
     {"id": "gau-tap-gym", "title": "Gấu trúc đi tập gym", "hook": "Gấu trúc tập gym ngày đầu!",
      "caption": "Ngày đầu đi tập gym, bé gấu trúc hào hứng hết cỡ rồi mệt lả. Bạn đã từng bỏ cuộc sau ngày đầu chưa? Bình luận nhé!",
      "tags": ["#gautruc"], "lines": [
@@ -199,8 +202,8 @@ GAGS = [
          "{A} đang xem phim thì màn hình điện thoại cứ quay vòng mãi. | indoor | {A}:surprise",
          "{A} giơ điện thoại lên cao và đi khắp phòng để tìm sóng. | indoor | {A}:walk",
          "{A} trèo lên ghế, rồi đứng một chân, sóng vẫn chập chờn. | indoor | {A}:jump",
-         "Cuối cùng {A} đứng sát cửa sổ thì sóng mạnh hẳn lên. | indoor | {A}:laugh",
-         "Hóa ra {B} hàng xóm vừa đổi mật khẩu mà {A} không biết. | indoor | {B}:laugh, {A}:cry | {B}: Đổi rồi nha!"]},
+         "Cuối cùng {A} đứng sát cửa sổ, sóng mạnh hẳn lên, thật kỳ lạ. | indoor | {A}:laugh",
+         "Hóa ra {B} đứng ngay ngoài cửa sổ, tay cầm cục phát wifi, cười toe. | indoor | {B}:laugh, {A}:surprise | {B}: Mình mượn tí nhé!"]},
     {"id": "an-vung", "title": "Ăn vụng nồi canh", "hook": "Ai ăn vụng nồi canh?",
      "caption": "Ăn vụng mà để lại dấu vết rõ ràng như vậy thì làm sao giấu được. Nhà bạn ai hay ăn vụng nhất? Tag người đó nhé!",
      "tags": ["#gautruc"], "lines": [
@@ -232,7 +235,7 @@ GAGS = [
          "{CAT} nhảy ngay lên bàn và nằm dài trên bàn phím ấm áp. | indoor | {CAT}:jump",
          "Quay lại, {A} thấy màn hình đầy những chữ cái lộn xộn. | indoor | {A}:surprise, {CAT}:sit",
          "{A} bế {CAT} ra nhưng bé lại nhảy lên nằm chỗ cũ. | indoor | {A}:talk, {CAT}:jump",
-         "Cuối cùng {A} đành mua cho {CAT} một chiếc gối nhỏ đặt cạnh máy tính. | indoor | {A}:laugh, {CAT}:sit"]},
+         "Cuối cùng {A} mua cho {CAT} một chiếc gối nhỏ đặt cạnh máy tính. | indoor | {A}:laugh, {CAT}:sit"]},
     {"id": "cun-gac-cong", "title": "Cún canh cửa", "hook": "Cún sủa ai ngoài cửa?",
      "caption": "Cún Vàng canh cửa cực kỳ nghiêm túc, cho đến khi người lạ lấy ra một miếng bánh. Bé cún nhà bạn có dễ bị mua chuộc không? Kể nhé!",
      "tags": ["#chocon"], "lines": [
@@ -249,14 +252,14 @@ GAGS = [
          "Đi được nửa đường, {RABBIT} ngồi nghỉ và thấy buồn ngủ. | park | {RABBIT}:sit",
          "Lần này {RABBIT} tự véo tai mình để không ngủ quên nữa. | park | {RABBIT}:jump, {PANDA}:run",
          "Cả hai về đích cùng lúc, rồi rủ nhau đi ăn cà rốt. | park | {RABBIT}:laugh, {PANDA}:laugh"]},
-    {"id": "o-to-bay", "title": "Chiếc ô bay mất", "hook": "Chiếc ô bay đi đâu thế?",
+    {"id": "o-to-bay", "title": "Chiếc ô bay mất giữa trời mưa", "hook": "Chiếc ô bay đi đâu thế?",
      "caption": "Một cơn gió và chiếc ô bay đi mất, ai ngờ lại rơi đúng chỗ cần nó. Bạn có tin vào may mắn không? Bình luận nhé!",
      "tags": ["#vuive"], "lines": [
-         "Trời mưa to, {A} che một chiếc ô xanh đi trên đường. | rain | {A}:walk",
-         "Một cơn gió mạnh thổi qua, cuốn chiếc dù bay mất tiêu lên trời. | rain | {A}:surprise",
-         "{A} chạy đuổi theo hết sức, ướt sũng từ đầu đến chân. | rain | {A}:run",
-         "Chiếc ô rơi xuống ngay trước mặt {B} đang đứng run vì mưa. | rain | {B}:surprise, {A}:run",
-         "{A} nhặt chiếc ô lên che chung cho cả hai, dù mình đã ướt hết. | rain | {A}:laugh, {B}:laugh"]},
+         "Trời mưa to, {A} che chiếc ô xanh đi trên đường. | rain | {A}:walk",
+         "Một cơn gió mạnh thổi qua, cuốn chiếc ô bay vút lên trời. | rain | {A}:surprise",
+         "{A} chạy đuổi theo hết sức, sũng nước từ đầu đến chân. | rain | {A}:run",
+         "Chiếc ô rơi xuống ngay trước mặt {B}, đang đứng run vì mưa. | rain | {B}:surprise, {A}:run",
+         "{A} giơ ô che cho cả hai, dù mình đã sũng nước từ lâu. | rain | {A}:laugh, {B}:laugh"]},
     {"id": "gau-truc-hat", "title": "Gấu trúc hát karaoke", "hook": "Gấu trúc hát karaoke!",
      "caption": "Hát karaoke lạc tông mà vẫn được cả nhóm vỗ tay. Bạn hát karaoke hay hay dở? Thú thật đi nhé!",
      "tags": ["#gautruc"], "lines": [
@@ -270,7 +273,7 @@ GAGS = [
      "tags": ["#vuive"], "lines": [
          "{A} và {B} hứa với nhau sẽ cùng giảm cân trong tháng này. | park | {A}:point, {B}:clap",
          "Sáng nào hai bạn cũng chạy bộ quanh công viên thật chăm chỉ. | park | {A}:run, {B}:run",
-         "Chạy xong, {B} rủ ghé quán uống một ly trà sữa cho đỡ khát. | park | {B}:talk, {A}:think",
+         "Chạy xong, {B} rủ ghé quán uống một ly trà sữa cho đỡ khát. | street | {B}:talk, {A}:think",
          "Một ly thành hai ly, rồi thêm cả bánh ngọt. | park | {A}:laugh, {B}:laugh",
          "Cuối tháng, cả hai bước lên cân và cùng hét lên thất thanh. | park | {A}:surprise, {B}:cry"]},
     {"id": "nhat-duoc-vi", "title": "Nhặt được chiếc ví", "hook": "Nhặt được ví thì làm gì?",
@@ -280,7 +283,7 @@ GAGS = [
          "Mở ra, {A} thấy rất nhiều tiền và một tấm ảnh gia đình. | street | {A}:think",
          "{A} đứng chờ ở đó rất lâu để tìm người đánh rơi. | street | {A}:sit",
          "{B} hớt hải chạy tới, vừa chạy vừa tìm kiếm khắp nơi. | street | {B}:run, {A}:wave",
-         "{A} trả lại chiếc ví, {B} cảm động mời bạn một tô phở thật to. | street | {B}:laugh, {A}:laugh"]},
+         "{A} trả lại ví, {B} cảm động mời bạn một tô phở thật to. | street | {B}:laugh, {A}:laugh"]},
     {"id": "meo-so-dua-chuot", "title": "Mèo sợ dưa chuột", "hook": "Mèo sợ gì nhất?",
      "caption": "Mèo Mướp bắt chuột không sợ, chỉ sợ đúng một thứ màu xanh. Bé mèo nhà bạn sợ gì nhất? Bình luận nhé!",
      "tags": ["#meocon"], "lines": [
@@ -319,7 +322,7 @@ GAGS = [
          "{B} nhờ {A} chụp giúp một tấm ảnh thật đẹp ở công viên. | park | {B}:talk, {A}:point",
          "{B} tạo dáng đủ kiểu, {A} chụp liền tay cả trăm tấm. | park | {B}:dance, {A}:idle",
          "Xem lại ảnh, tấm nào {B} cũng chê và bắt chụp lại. | park | {B}:cry, {A}:surprise",
-         "Trời tối dần, {A} mệt quá ngồi phịch xuống ghế đá. | park | {A}:sit, {B}:talk",
+         "Trời tối dần, {A} mệt quá ngồi phịch xuống ghế đá. | night | {A}:sit, {B}:talk",
          "Cuối cùng {B} chọn đúng tấm đầu tiên, {A} chỉ biết thở dài. | park | {B}:laugh, {A}:cry"]},
     {"id": "trong-cay", "title": "Trồng cây xanh", "hook": "Cây này bao giờ mới lớn?",
      "caption": "Trồng cây và tưới mỗi ngày, rồi một điều bất ngờ xảy ra. Bạn có trồng cây trong nhà không? Khoe mình nhé!",
@@ -348,27 +351,27 @@ GAGS = [
     {"id": "loi-hua-nho", "title": "Lời hứa nhỏ", "hook": "Hứa thì phải giữ lời!",
      "caption": "Một lời hứa nhỏ với bạn thân và cơn mưa không thể ngăn cản. Bạn có hay giữ lời hứa không? Bình luận nhé!",
      "tags": ["#baihoc"], "lines": [
-         "{A} hứa sẽ đến công viên lúc năm giờ để chơi với {PANDA}. | park | {A}:wave",
+         "Trong nhà, {A} hứa đến công viên lúc năm giờ chơi với {PANDA}. | indoor | {A}:wave",
          "Đến giờ hẹn thì trời đổ mưa thật to. | rain | {A}:surprise",
          "{A} vẫn lấy ô và chạy thật nhanh ra công viên. | rain | {A}:run",
          "Đến nơi, {A} thấy {PANDA} đã đứng chờ sẵn dưới tán cây. | rain | {PANDA}:wave, {A}:surprise",
          "Hai bạn cười vang vì cả hai đều giữ đúng lời hứa. | rain | {A}:laugh, {PANDA}:laugh"]},
-    {"id": "bao-ve-bat-trom", "title": "Bác bảo vệ bắt trộm", "hook": "Ai là kẻ trộm bánh?",
-     "caption": "Bánh trong tủ biến mất mỗi đêm, bác bảo vệ quyết tâm bắt cho bằng được. Đoán xem thủ phạm là ai nhé!",
+    {"id": "bao-ve-bat-trom", "title": "Bác bảo vệ bắt trộm bánh", "hook": "Ai là kẻ trộm bánh?",
+     "caption": "Bánh trong căn tin biến mất mỗi đêm, bác bảo vệ quyết tâm bắt cho bằng được. Bạn đoán thủ phạm là ai? Bình luận nhé!",
      "tags": ["#haihuoc"], "lines": [
-         "Mỗi đêm, bánh trong căn tin lại biến mất một cách bí ẩn, nên {BV} quyết tâm bắt cho được kẻ trộm. | night | {BV}:think",
+         "Đêm nào bánh trong căn tin cũng biến mất, {BV} quyết bắt kẻ trộm. | night | {BV}:think",
          "{BV} nấp sau cánh cửa, mắt không dám chớp. | night | {BV}:idle",
          "Bỗng một cái bóng nhỏ rón rén đi vào, đó chính là {MOUSE}. | night | {MOUSE}:walk, {BV}:surprise",
-         "{BV} chạy ra túm lấy, nhưng {MOUSE} nhanh như chớp luồn qua chân bác. | night | {BV}:run, {MOUSE}:run",
-         "Cuối cùng {BV} ngồi thở dốc rồi bật cười, còn {MOUSE} ôm bánh chạy mất. | night | {BV}:laugh, {MOUSE}:jump"]},
-    {"id": "co-giao-diem-danh", "title": "Cô giáo điểm danh", "hook": "Cả lớp đâu hết rồi?",
-     "caption": "Cô giáo điểm danh mà cả lớp đứng im re. Hóa ra có lý do rất đáng yêu. Bạn đoán được chưa?",
+         "{BV} chạy ra túm, nhưng {MOUSE} luồn qua chân bác vèo một cái. | night | {BV}:run, {MOUSE}:run",
+         "{BV} thở dốc rồi bật cười, bẻ nửa cái bánh chia cho {MOUSE}. | night | {BV}:laugh, {MOUSE}:jump"]},
+    {"id": "co-giao-diem-danh", "title": "Cô giáo điểm danh", "hook": "Điểm danh mà không ai trả lời!",
+     "caption": "Cô điểm danh mà không ai trả lời, vì có bạn đang ngủ gật sau đêm thức khuya ôn bài. Bạn có từng ngủ gật vì học khuya không? Kể mình nghe nhé!",
      "tags": ["#hocsinh"], "lines": [
          "Vào lớp, {GV} mở sổ và bắt đầu điểm danh từng bạn. | indoor | {GV}:talk | {GV}: Tí Tếu có mặt chưa?",
          "Không ai trả lời, vì {A} đang ngủ gật trên bàn. | indoor | {A}:sit, {GV}:surprise",
          "{GV} nhẹ nhàng đi tới và gọi to tên bạn ấy. | indoor | {GV}:walk, {A}:sit",
-         "{A} giật mình bật dậy và hô to điểm danh, làm cả lớp cười ầm lên. | indoor | {A}:jump, {GV}:laugh | {A}: Có mặt ạ!",
-         "{GV} cười hiền và cho {A} một cái ôm vì bạn đã cố thức đến cuối. | indoor | {GV}:clap, {A}:laugh"]},
+         "{A} giật mình bật dậy hô to: có mặt ạ! Cả lớp cười ầm lên. | indoor | {A}:jump, {GV}:laugh | {A}: Có mặt ạ!",
+         "{GV} cười hiền, ôm {A} vì hôm qua bạn thức khuya ôn bài. | indoor | {GV}:clap, {A}:laugh"]},
     {"id": "ong-noi-keo-co", "title": "Ông nội thi kéo co", "hook": "Ông nội mà thắng thì sao?",
      "caption": "Ông nội nhìn hiền vậy thôi nhưng sức khỏe lắm đấy. Nhà bạn có ông bà nào siêu như vậy không?",
      "tags": ["#giadinh"], "lines": [
@@ -377,14 +380,14 @@ GAGS = [
          "Trận đấu bắt đầu, {A} và {B} dồn hết sức kéo. | park | {A}:run, {B}:run, {NOI}:idle",
          "{NOI} chỉ nhích nhẹ một cái là hai bạn nhỏ ngã nhào ra đất. | park | {A}:fall, {B}:fall, {NOI}:laugh",
          "Hai bạn ngồi dậy phủi áo rồi xin ông dạy bí quyết. | park | {A}:clap, {B}:clap, {NOI}:talk | {NOI}: Ăn nhiều rau nhé!"]},
-    {"id": "cao-lau-ca", "title": "Cáo Láu Cá đổi kẹo", "hook": "Một cái kẹo đổi lấy ba cái bánh?",
-     "caption": "Cáo Láu Cá có kế hoạch đổi kẹo thật là thông minh. Nhưng kết quả thì không như cáo nghĩ. Xem tới cuối nhé!",
+    {"id": "cao-lau-ca", "title": "Cáo Láu Cá đổi kẹo lấy bánh", "hook": "Một viên kẹo đổi ba cái bánh?",
+     "caption": "Cáo Láu Cá bán kẹo thần đổi ba cái bánh, nhưng kết quả không như Cáo nghĩ. Theo bạn, Cáo có đáng bị trách không? Bình luận nhé!",
      "tags": ["#vuive"], "lines": [
          "{FOX} có một viên kẹo nhỏ và muốn đổi lấy thật nhiều bánh. | street | {FOX}:think",
-         "{FOX} gặp {B} và nói viên kẹo này là kẹo thần kỳ. | street | {FOX}:talk, {B}:surprise | {FOX}: Đổi ba cái bánh nhé!",
+         "Cáo gặp {B} và nói: đây là kẹo thần, đổi ba cái bánh nhé! | street | {FOX}:talk, {B}:surprise | {FOX}: Đổi ba cái bánh nhé!",
          "{B} tin ngay nên đưa hết bánh cho {FOX}. | street | {B}:wave, {FOX}:jump",
-         "{FOX} vui quá nên nhảy cẫng lên và làm rơi viên kẹo xuống đất. | street | {FOX}:dance, {B}:surprise",
-         "{B} nhặt kẹo lên, hóa ra là kẹo thật và rất ngon, thế là cả hai chia nhau ăn. | street | {B}:laugh, {FOX}:laugh"]},
+         "Cáo ôm bánh cười khúc khích, còn {B} cắn thử viên kẹo: ngon quá! | street | {FOX}:laugh, {B}:surprise",
+         "{B} bẻ đôi viên kẹo mời Cáo, Cáo xấu hổ trả lại hết bánh. | street | {B}:laugh, {FOX}:cry"]},
     {"id": "ho-con-an-vat", "title": "Hổ con ham ăn", "hook": "Hổ con ăn hết cả bàn tiệc!",
      "caption": "Hổ con chỉ định nếm thử một miếng thôi, nhưng mà dừng không được. Bạn có hay như vậy không?",
      "tags": ["#amthuc"], "lines": [
@@ -393,37 +396,46 @@ GAGS = [
          "Một miếng rồi lại thêm một miếng, bàn tiệc cứ vơi dần. | indoor | {TIGER}:dance, {NA}:surprise",
          "Khi các bạn đến thì bàn tiệc đã sạch trơn, {TIGER} ôm bụng ngồi thở. | indoor | {TIGER}:sit, {NA}:cry",
          "{NA} bật cười rồi cả nhóm cùng nhau đi mua bánh mới. | indoor | {NA}:laugh, {TIGER}:laugh"]},
-    {"id": "na-thi-chay", "title": "Bé Na thi chạy", "hook": "Chạy thi với bạn thỏ nhanh nhất lớp!",
-     "caption": "Bé Na dám thi chạy với Thỏ Bông, bạn đoán ai thắng? Chuyện bất ngờ ở đoạn cuối đấy!",
+    {"id": "na-thi-chay", "title": "Bé Na thi chạy chậm với Thỏ Bông", "hook": "Thi chạy… xem ai chậm nhất!",
+     "caption": "Bé Na dám thi chạy với Thỏ Bông, nhưng luật thi là ai chậm nhất mới thắng. Nếu là bạn, bạn có thắng nổi không? Bình luận nhé!",
      "tags": ["#baihoc"], "lines": [
-         "{NA} thách {RABBIT} thi chạy từ cây to đến bờ sông. | park | {NA}:point, {RABBIT}:talk",
-         "Cả hai đứng sẵn ở vạch xuất phát và {GV} hô to chuẩn bị. | park | {NA}:idle, {RABBIT}:idle, {GV}:talk",
-         "{RABBIT} phóng đi như tên bắn, còn {NA} chạy chậm hơn một đoạn. | park | {RABBIT}:run, {NA}:run",
-         "Chạy được nửa đường {RABBIT} dừng lại để ngủ một giấc. | park | {RABBIT}:sit, {NA}:run",
-         "{NA} về đích trước và cả hai ôm nhau cười, bài học là đừng chủ quan. | park | {NA}:jump, {RABBIT}:laugh"]},
+         "{NA} thách {RABBIT} thi chạy, nhưng ai chậm nhất mới thắng! | park | {NA}:point, {RABBIT}:surprise",
+         "{GV} hô bắt đầu, {RABBIT} bước một bước, chân ngứa ngáy lắm rồi. | park | {GV}:talk, {RABBIT}:walk, {NA}:idle",
+         "{NA} nhích từng chút một, chậm như một chú ốc sên. | park | {NA}:walk, {RABBIT}:think",
+         "{RABBIT} nhịn không nổi, phóng vọt đi, rồi giật mình nhớ ra luật. | park | {RABBIT}:run, {NA}:laugh",
+         "{NA} về chót nhưng thắng cuộc, {RABBIT} vỗ tay khen bạn thông minh. | park | {NA}:jump, {RABBIT}:clap"]},
     {"id": "chuot-nhat-an-trom", "title": "Chuột Nhắt và cục pho mát", "hook": "Cục pho mát biến mất đâu rồi?",
-     "caption": "Chuột Nhắt Tí cố giấu cục pho mát khỏi mèo, nhưng trốn ở đâu cũng bị phát hiện. Xem cách Tí xử lý nhé!",
+     "caption": "Chuột Nhắt Tí cố giấu cục pho mát khỏi mèo, nhưng trốn ở đâu cũng bị phát hiện. Bạn đoán Tí sẽ xử lý thế nào? Bình luận nhé!",
      "tags": ["#meocon"], "lines": [
          "{MOUSE} tìm được một cục pho mát to hơn cả người mình. | indoor | {MOUSE}:jump",
          "Đúng lúc đó {CAT} đi ngang qua và đánh hơi thấy mùi pho mát. | indoor | {CAT}:walk, {MOUSE}:surprise",
-         "{MOUSE} vội vàng ôm cục pho mát chạy trốn khắp nhà. | indoor | {MOUSE}:run, {CAT}:run",
-         "Cuối cùng {MOUSE} dừng lại, bẻ đôi cục pho mát và chia cho {CAT} một nửa. | indoor | {MOUSE}:talk, {CAT}:surprise | {MOUSE}: Cùng ăn nhé!",
+         "{MOUSE} hối hả ôm cục pho mát chạy trốn khắp nhà. | indoor | {MOUSE}:run, {CAT}:run",
+         "Cuối cùng {MOUSE} dừng lại, bẻ đôi pho mát, chia cho {CAT} một nửa. | indoor | {MOUSE}:talk, {CAT}:surprise | {MOUSE}: Cùng ăn nhé!",
          "Hai bạn ngồi ăn vui vẻ và trở thành bạn thân từ hôm đó. | indoor | {MOUSE}:laugh, {CAT}:laugh"]},
     {"id": "nam-nguoi-ban", "title": "Năm người bạn dựng lều", "hook": "Dựng lều mà quên mang cọc!",
-     "caption": "Cả nhóm đi cắm trại nhưng quên mang cọc dựng lều. Cách giải quyết vừa hài vừa dễ thương. Xem hết nhé!",
+     "caption": "Cả nhóm đi cắm trại nhưng quên mang cọc dựng lều. Cách giải quyết vừa hài vừa dễ thương. Nếu là bạn, bạn sẽ làm gì? Bình luận nhé!",
      "tags": ["#camtrai"], "lines": [
          "{A}, {B} và {FOX} rủ nhau lên núi cắm trại cuối tuần. | winter | {A}:walk, {B}:walk, {FOX}:walk",
          "Đến nơi mới biết cả nhóm quên mang cọc để dựng lều. | winter | {A}:surprise, {B}:cry, {FOX}:think",
          "{FOX} nghĩ ra một ý và bảo mỗi người giữ một góc lều. | winter | {FOX}:talk, {A}:point, {B}:point | {FOX}: Mỗi người một góc!",
          "Gió thổi mạnh làm cả ba bay lên cùng chiếc lều. | winter | {A}:jump, {B}:jump, {FOX}:surprise",
-         "Cuối cùng họ ngủ ngoài trời ngắm sao và thấy vui hơn cả ở trong lều. | night | {A}:laugh, {B}:laugh, {FOX}:laugh"]},
+         "Cuối cùng cả nhóm nằm ngắm sao giữa đêm, thấy vui hơn ngủ trong lều. | night | {A}:laugh, {B}:laugh, {FOX}:laugh"]},
 ]
 
 
 def _fill(text):
-    for k, v in CAST.items():
-        text = text.replace("{" + k + "}", v)
-    return text
+    """Đổi ô giữ chỗ thành tên nhân vật. Từng dòng kịch bản: phần lời kể (trước dấu | đầu tiên) dùng tên gọi ngắn."""
+    out = []
+    for ln in text.split("\n"):
+        head, sep, rest = ln.partition("|")
+        if not ln.startswith("#"):
+            for k, v in NARR_SHORT.items():
+                head = head.replace("{" + k + "}", v)
+        ln = head + sep + rest
+        for k, v in CAST.items():
+            ln = ln.replace("{" + k + "}", v)
+        out.append(ln)
+    return "\n".join(out)
 
 
 def script_text(g):
