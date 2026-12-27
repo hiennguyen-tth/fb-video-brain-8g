@@ -21,7 +21,7 @@ import render
 import subs
 
 W, H = 1080, 1920
-STORY_GROUND = 1200   # chân nhân vật: nằm trong vùng an toàn, không bị thanh giao diện Reels che
+STORY_GROUND = 1230   # chân nhân vật: nhân vật to (cao ~650px) nằm giữa khung, tên ở ngay dưới, phụ đề nằm thấp hơn nữa
 FPS = int(getattr(C, "STICK_FPS", 30))
 PALETTE = {"red": (255, 85, 85), "blue": (70, 165, 245), "green": (95, 195, 110), "orange": (255, 170, 40),
            "purple": (175, 80, 195), "pink": (245, 105, 150), "yellow": (255, 235, 80), "white": (250, 250, 250),
@@ -30,9 +30,10 @@ ACTIONS = ["idle", "walk", "run", "wave", "jump", "dance", "think", "talk", "cry
            "surprise", "sit", "clap"]
 BACKGROUNDS = ["park", "street", "indoor", "night", "beach", "winter", "rain"]
 SIDES = {"left": 0.27, "center": 0.5, "right": 0.73}
+SIDES3 = {"left": 0.245, "center": 0.5, "right": 0.755}   # ba nhân vật: giãn ra một chút cho khỏi chồng nhau
 
 # ---- kích thước cơ thể (đơn vị s) ----
-HEADR, NECK, TORSO, UARM, LARM, THIGH, SHIN = 0.85, 0.35, 2.1, 1.25, 1.15, 1.55, 1.55
+HEADR, NECK, TORSO, UARM, LARM, THIGH, SHIN = 1.12, 0.3, 1.85, 1.15, 1.05, 1.25, 1.25   # đầu to, thân ngắn kiểu chibi
 
 
 # ============================================================ tiện ích
@@ -188,7 +189,7 @@ def draw_person(dr, pts, color, s, face="smile", mouth=0.0, facing=1, tears=Fals
     pants = look.get("pants", (50, 65, 120))
     hc = look.get("hc", (45, 35, 40))
     F = facing
-    wl, wt, wa, wf = 0.5 * s, 1.05 * s, 0.36 * s, 0.3 * s
+    wl, wt, wa, wf = 0.6 * s, 1.25 * s, 0.44 * s, 0.36 * s
 
     def part(*ops):
         if ow:
@@ -208,14 +209,44 @@ def draw_person(dr, pts, color, s, face="smile", mouth=0.0, facing=1, tears=Fals
         return ("ell", (cx - rx, cy - ry, cx + rx, cy + ry), fill)
 
     hip, sh = pts["hip"], pts["sh"]
-    part(("seg", hip, sh, wt, color), E(hip[0], hip[1], 0.5 * wt, 0.36 * wt, pants))  # thân + quần đùi
-    for a, b, c_ in (("lk", "lf", "l"), ("rk", "rf", "r")):  # chân + giày
+    ux, uy = sh[0] - hip[0], sh[1] - hip[1]
+    ul = math.hypot(ux, uy) or 1.0
+    ux, uy = ux / ul, uy / ul            # hướng từ hông lên vai
+    nx, ny = -uy, ux                     # vuông góc với thân
+    shoe_col = mix(color, (255, 255, 255), 0.82)
+    sole = (205, 205, 215)
+    for a, b, c_ in (("lk", "lf", "l"), ("rk", "rf", "r")):  # chân + tất + giày
         k, f = pts[a], pts[b]
-        part(("seg", hip, k, wl, pants), ("seg", k, f, wl * 0.9, skin),
-             E(f[0] + F * 0.18 * s, f[1] - 0.14 * s, 0.36 * s, 0.2 * s, (245, 245, 245)))
-    for e_, h_ in (("le", "lh"), ("re", "rh")):  # tay áo, cẳng tay, bàn tay
+        sock = (f[0] + (k[0] - f[0]) * 0.3, f[1] + (k[1] - f[1]) * 0.3)
+        part(("seg", hip, k, wl, pants), ("seg", k, f, wl * 0.9, skin), ("seg", f, sock, wl * 0.92, (250, 250, 250)),
+             E(f[0] + F * 0.2 * s, f[1] - 0.1 * s, 0.4 * s, 0.17 * s, sole),
+             E(f[0] + F * 0.18 * s, f[1] - 0.17 * s, 0.38 * s, 0.22 * s, shoe_col))
+        tc = (f[0] + F * 0.36 * s, f[1] - 0.14 * s)     # mũi giày có màu của áo
+        dr.ellipse([tc[0] - 0.13 * s, tc[1] - 0.1 * s, tc[0] + 0.13 * s, tc[1] + 0.1 * s], fill=color)
+    part(("seg", hip, sh, wt, color), E(hip[0], hip[1], 0.5 * wt, 0.36 * wt, pants))  # thân + quần đùi
+    # chi tiết áo: nếp áo, gấu áo, thắt lưng
+    bw = wt * 0.46
+    for fr, ln in ((0.55, 0.22), (0.68, 0.14)):
+        cx_, cy_ = hip[0] + ux * ul * fr + nx * 0.1 * s, hip[1] + uy * ul * fr + ny * 0.1 * s
+        dr.line([(cx_ - nx * ln * s, cy_ - ny * ln * s), (cx_ + nx * ln * s * 0.4 + ux * 0.05 * s, cy_ + ny * ln * s * 0.4 + uy * 0.05 * s)],
+                fill=mix(color, (0, 0, 0), 0.22), width=max(3, int(0.045 * s)))
+    b0 = (hip[0] + ux * 0.3 * s, hip[1] + uy * 0.3 * s)
+    dr.polygon([(b0[0] + nx * bw, b0[1] + ny * bw), (b0[0] - nx * bw, b0[1] - ny * bw),
+                (b0[0] - nx * bw + ux * 0.14 * s, b0[1] - ny * bw + uy * 0.14 * s), (b0[0] + nx * bw + ux * 0.14 * s, b0[1] + ny * bw + uy * 0.14 * s)],
+               fill=mix(pants, (0, 0, 0), 0.35))
+    for e_, h_ in (("le", "lh"), ("re", "rh")):  # tay áo, cẳng tay, bàn tay có ngón cái
         e, h = pts[e_], pts[h_]
-        part(("seg", sh, e, wa, color), ("seg", e, h, wf, skin), E(h[0], h[1], 0.22 * s, 0.22 * s, skin))
+        sd = -F if e_ == "le" else F        # vai mỗi bên lệch ra khỏi trục thân cho tay không bắt chéo
+        so = (sh[0] + nx * sd * 0.3 * wt, sh[1] + ny * sd * 0.3 * wt)
+        e = (e[0] + nx * sd * 0.3 * wt, e[1] + ny * sd * 0.3 * wt)
+        h = (h[0] + nx * sd * 0.3 * wt, h[1] + ny * sd * 0.3 * wt)
+        dx_, dy_ = h[0] - e[0], h[1] - e[1]
+        dl = math.hypot(dx_, dy_) or 1.0
+        dx_, dy_ = dx_ / dl, dy_ / dl
+        th_ = (h[0] - dy_ * 0.2 * s * F + dx_ * 0.1 * s, h[1] + dx_ * 0.2 * s * F + dy_ * 0.1 * s)  # ngón cái
+        cuff = (e[0] + (h[0] - e[0]) * 0.18, e[1] + (h[1] - e[1]) * 0.18)
+        part(("seg", so, e, wa, color), ("seg", e, h, wf, skin), ("seg", e, cuff, wf * 1.12, mix(color, (255, 255, 255), 0.35)),
+             E(th_[0], th_[1], 0.1 * s, 0.1 * s, skin), E(h[0], h[1], 0.23 * s, 0.22 * s, skin))
     hx, hy = pts["head"]
     r = HEADR * s
     hair = look.get("hair", "spiky")
@@ -229,6 +260,22 @@ def draw_person(dr, pts, color, s, face="smile", mouth=0.0, facing=1, tears=Fals
     elif hair == "curly":
         part(*[E(hx + math.cos(math.radians(a)) * 0.95 * r, hy + math.sin(math.radians(a)) * 0.95 * r, 0.38 * r, 0.38 * r, hc)
                for a in (-190, -160, -130, -100, -70, -40, -10)])
+    # cổ áo: tam giác da (cổ chữ V) và hai cánh cổ sáng màu
+    vx, vy = hx - sh[0], hy - sh[1]
+    vl = math.hypot(vx, vy) or 1.0
+    vx, vy = vx / vl, vy / vl
+    pxn, pyn = -vy, vx
+    cw = 0.36 * s
+    nk = [(sh[0] + pxn * cw * 0.55 + vx * 0.38 * s, sh[1] + pyn * cw * 0.55 + vy * 0.38 * s),
+          (sh[0] - pxn * cw * 0.55 + vx * 0.38 * s, sh[1] - pyn * cw * 0.55 + vy * 0.38 * s),
+          (sh[0] - vx * 0.12 * s, sh[1] - vy * 0.12 * s)]
+    flap = mix(color, (255, 255, 255), 0.7)
+    for sg in (-1, 1):
+        dr.polygon([(sh[0] + sg * pxn * cw + vx * 0.12 * s, sh[1] + sg * pyn * cw + vy * 0.12 * s), nk[0 if sg > 0 else 1],
+                    (sh[0] - vx * 0.12 * s, sh[1] - vy * 0.12 * s), (sh[0] + sg * pxn * cw * 1.05 - vx * 0.02 * s, sh[1] + sg * pyn * cw * 1.05 - vy * 0.02 * s)],
+                   fill=flap)
+    dr.polygon(nk, fill=skin)
+    part(E(hx - F * 0.92 * r, hy + 0.08 * r, 0.2 * r, 0.26 * r, skin))  # tai phía sau
     part(E(hx, hy, r, r, skin))
     box = [hx - r, hy - r, hx + r, hy + r]
 
@@ -246,12 +293,17 @@ def draw_person(dr, pts, color, s, face="smile", mouth=0.0, facing=1, tears=Fals
             spike(a)
     elif hair == "tuft":
         spike(-100 - F * 8, 1.7, 12)
+    def hair_chord(a0, a1):
+        if ow:
+            dr.chord([box[0] - ow / 2, box[1] - ow / 2, box[2] + ow / 2, box[3] + ow / 2], a0, a1, fill=ink)
+        dr.chord(box, a0, a1, fill=hc)
+
     if hair == "cap":
-        dr.chord(box, 188, 352, fill=hc)
+        hair_chord(188, 352)
         dr.polygon([(hx + F * 0.25 * r, hy - 0.42 * r), (hx + F * 1.45 * r, hy - 0.32 * r), (hx + F * 1.45 * r, hy - 0.12 * r),
                     (hx + F * 0.25 * r, hy - 0.2 * r)], fill=mix(hc, (255, 255, 255), 0.2))
     elif hair != "bald":
-        dr.chord(box, 192, 348, fill=hc)
+        hair_chord(192, 348)
         if hair in ("bob", "pony", "bun"):  # mái ngố
             dr.pieslice([hx - r, hy - r * 1.02, hx + r, hy + r * 0.55], 215, 325, fill=hc)
     else:  # ông nội: vài sợi tóc bạc hai bên tai
@@ -264,23 +316,27 @@ def draw_person(dr, pts, color, s, face="smile", mouth=0.0, facing=1, tears=Fals
         dr.ellipse([bx - 0.11 * r, by - 0.11 * r, bx + 0.11 * r, by + 0.11 * r], fill=(210, 50, 90))
     if face not in ("sad", "O") and not tears:  # má hồng
         for sx in (-1, 1):
-            bx, by = hx + F * 0.22 * r + sx * 0.62 * r, hy + 0.24 * r
+            bx, by = hx + F * 0.22 * r + sx * 0.62 * r, hy + 0.34 * r
             dr.ellipse([bx - 0.17 * r, by - 0.09 * r, bx + 0.17 * r, by + 0.09 * r], fill=mix(skin, (255, 110, 140), 0.55))
     ex = 0.38 * r
     for sx in (-1, 1):  # mắt nhìn về hướng đang quay
-        cx, cy = hx + F * 0.22 * r + sx * ex, hy - 0.12 * r
-        er = 0.13 * r
+        cx, cy = hx + F * 0.22 * r + sx * ex, hy + 0.05 * r
+        er = 0.155 * r
+        by_ = cy - er * 1.55
+        sl = (0.1 * r * sx) if face == "sad" else 0.0   # mày buồn: đầu mày trong nhích lên
+        dr.line([(cx - 0.16 * r, by_ + sl), (cx + 0.16 * r, by_ - sl)], fill=mix(hc, (0, 0, 0), 0.2), width=max(3, int(0.05 * r)))
         if face == "laugh":
             dr.arc([cx - er * 1.4, cy - er, cx + er * 1.4, cy + er * 1.6], 200, 340, fill=ink, width=max(3, int(0.06 * r)))
         else:
             dr.ellipse([cx - er, cy - er, cx + er, cy + er], fill=ink)
-            dr.ellipse([cx - er * 0.15, cy - er * 0.75, cx + er * 0.45, cy - er * 0.15], fill=(255, 255, 255))
+            dr.ellipse([cx - er * 0.2, cy - er * 0.8, cx + er * 0.5, cy - er * 0.1], fill=(255, 255, 255))
+            dr.ellipse([cx + er * 0.15, cy + er * 0.25, cx + er * 0.5, cy + er * 0.6], fill=(255, 255, 255))
         if look.get("glasses"):
             gr = 0.27 * r
             dr.ellipse([cx - gr, cy - gr, cx + gr, cy + gr], outline=ink, width=max(2, int(0.05 * r)))
     if look.get("glasses"):
-        dr.line([(hx + F * 0.22 * r - 0.1 * r, hy - 0.12 * r), (hx + F * 0.22 * r + 0.1 * r, hy - 0.12 * r)], fill=ink, width=max(2, int(0.05 * r)))
-    mx, my = hx + F * 0.22 * r, hy + 0.42 * r
+        dr.line([(hx + F * 0.22 * r - 0.1 * r, hy + 0.05 * r), (hx + F * 0.22 * r + 0.1 * r, hy + 0.05 * r)], fill=ink, width=max(2, int(0.05 * r)))
+    mx, my = hx + F * 0.22 * r, hy + 0.52 * r
     lw = max(3, int(0.07 * r))
     if mouth > 0.15 or face in ("talk", "laugh", "O"):
         mw = 0.34 * r * (1.4 if face == "laugh" else 1.0)
@@ -332,7 +388,7 @@ def act_pose(action, t):
         p.update(ru=62, rl=172, lu=34, ll=105, neck=10 + 3 * sw, torso=3)
     elif action == "talk":
         a, b = math.sin(w * 0.9 * t), math.sin(w * 0.9 * t + 1.3)
-        p.update(lu=-35 + 25 * a, ll=-35 + 25 * a + 30, ru=35 + 25 * b, rl=35 + 25 * b - 30, torso=2 * a, neck=3 * b)
+        p.update(lu=-35 + 25 * a, ll=-35 + 25 * a + 30, ru=35 + 25 * b, rl=35 + 25 * b - 30, torso=2 * a, neck=3 * b, lt=-5, rt=6)
     elif action == "cry":
         sh = 3 * math.sin(w * 6 * t)
         p.update(neck=20, torso=7 + sh, lu=-140, ll=-172, ru=140, rl=172)
@@ -354,8 +410,9 @@ def act_pose(action, t):
         c = math.sin(w * 3 * t)
         p.update(lu=-22, ll=38 - 28 * c, ru=22, rl=-38 + 28 * c, torso=2)
     else:  # idle
-        sw = math.sin(w * 0.45 * t)
-        p.update(torso=1.2 * sw, lu=-8 + 2 * sw, ru=8 - 2 * sw)
+        sw = math.sin(w * 0.45 * t)  # đứng thở nhẹ: gối chùng, khuỷu hơi co, đầu nghiêng
+        p.update(torso=1.5 * sw + 1, neck=2.5 * math.sin(w * 0.3 * t + 1), lu=-12 + 2 * sw, ll=-26 + 3 * sw, ru=12 - 2 * sw, rl=24 - 3 * sw,
+                 lt=-5, ls=-1, rt=6, rs=1, dy=0.012 * math.sin(w * 0.9 * t))
     return p
 
 
@@ -556,179 +613,320 @@ def species(name):
 
 
 def draw_animal(dr, kind, cx, ground, s, color, action, t, facing=1, mouth=0.0):
-    """Vẽ thú nhìn ngang (mèo, chó, gấu, gấu trúc, thỏ, heo): 4 chân, đuôi, tai và mõm riêng từng loài.
-    Trả về (tâm đầu, bán kính đầu) để đặt bóng thoại và biểu tượng cảm xúc."""
+    """Thú chibi nhìn nghiêng ba phần tư: đầu to tròn, thân bầu dục ngắn, chân ngắn mập, có viền mực,
+    mắt to có điểm sáng, má hồng, tai và đuôi đúng loài (mèo, chó, gấu, gấu trúc, thỏ, heo, cáo, hổ, chuột).
+    Trả về (tâm đầu, bán kính đầu kể cả tai) để đặt bóng thoại và biểu tượng cảm xúc."""
     F = facing
-    w = max(9, int(0.3 * s))
+    U = 1.3 * s                       # đơn vị riêng của thú (thú to hơn bé người một chút cho cân khung)
+    o = max(4, int(0.075 * s))        # độ dày viền mực
     ink = (25, 25, 35)
-    dark = mix(color, (0, 0, 0), 0.35)
-    light = mix(color, (255, 255, 255), 0.55)
-    black = (35, 35, 40)
-    near_leg = black if kind == "panda" else color
-    far_leg = black if kind == "panda" else dark
+    black = (42, 40, 48)
+    fur = color
+    dark = mix(color, (0, 0, 0), 0.3)
+    light = mix(color, (255, 255, 255), 0.62)
+    pink = (245, 150, 175)
+    lum = 0.3 * color[0] + 0.59 * color[1] + 0.11 * color[2]
+    dim_fur = lum < 90                # lông tối: mắt cần tròng trắng mới thấy
     walk = action in ("walk", "run", "dance")
     f = 2.3 if action == "run" else (1.5 if walk else 0)
     amp = 0.95 if action == "run" else 0.7
-    c = 2 * math.pi * f * t
-    hop = abs(math.sin(2 * math.pi * 0.9 * t))
-    bob = {"run": 0.1 * abs(math.sin(c)), "jump": 1.3 * hop, "dance": 0.45 * hop, "clap": 0.25 * hop,
-           "surprise": 1.0 * math.exp(-t * 6), "laugh": 0.12 * abs(math.sin(2 * math.pi * 4 * t))}.get(action, 0.0)
-    rot = 180 * smooth(t / 0.5) if action == "fall" else 0.0  # ngã ngửa bụng
+    w2 = 2 * math.pi
+    c = w2 * f * t
+    hop = abs(math.sin(w2 * 0.9 * t))
+    bob = {"run": 0.1 * abs(math.sin(c)), "jump": 1.0 * hop, "dance": 0.35 * hop, "clap": 0.2 * hop,
+           "surprise": 0.8 * math.exp(-t * 6), "laugh": 0.1 * abs(math.sin(w2 * 4 * t)),
+           "walk": 0.03 * abs(math.sin(c))}.get(action, 0.015 * math.sin(w2 * 0.5 * t))
+    rot = 180 * smooth(t / 0.5) if action == "fall" else 0.0
     sit = action == "sit"
     th = math.radians(rot * F)
-    drop = 1.05 * rot / 180  # lật xong thì hạ xuống cho lưng chạm đất
+    drop = -1.1 * rot / 180
 
-    def P(x, y):  # toạ độ riêng: x về phía trước, y hướng lên, 0 là mặt đất
-        X, Y = cx + F * x * s, ground - (y + bob) * s
+    def P(x, y):  # toạ độ riêng (đơn vị U): x về phía trước, y hướng lên, 0 là mặt đất
+        X, Y = cx + F * x * U, ground - (y + bob) * U
         if rot:
-            px, py = cx - F * 0.15 * s, ground - 2.0 * s  # xoay quanh giữa thân
+            px, py = cx - F * 0.15 * U, ground - 1.3 * U
             a, b = X - px, Y - py
-            X, Y = px + a * math.cos(th) - b * math.sin(th), py + a * math.sin(th) + b * math.cos(th) + drop * s
+            X, Y = px + a * math.cos(th) - b * math.sin(th), py + a * math.sin(th) + b * math.cos(th) + drop * U
         return X, Y
 
-    def ell(x, y, rx, ry, ang=0.0, n=14):  # hình elip nghiêng, trả về đa giác
-        out = []
-        ca, sa = math.cos(ang), math.sin(ang)
+    def ell(x, y, rx, ry, ang=0.0, n=36):
+        out, ca, sa = [], math.cos(ang), math.sin(ang)
         for k in range(n):
-            a = 2 * math.pi * k / n
+            a = w2 * k / n
             ux, uy = rx * math.cos(a), ry * math.sin(a)
             out.append(P(x + ux * ca - uy * sa, y + ux * sa + uy * ca))
         return out
 
-    rear, front = ((-1.2, 1.15), (0.85, 2.15)) if sit else ((-1.2, 2.0), (0.9, 2.0))
+    def blob(x, y, rx, ry, fill, ang=0.0, out=True):
+        if out:
+            dr.polygon(ell(x, y, rx + o / U, ry + o / U, ang), fill=ink)
+        dr.polygon(ell(x, y, rx, ry, ang), fill=fill)
 
-    def leg(hx, hy, off):
-        if sit and hx < 0:
-            return [P(hx, hy), P(hx + 0.55, 0.55), P(hx + 1.0, 0.0)]
-        sw = math.sin(c + off) * amp if walk else 0.0
-        lift = 0.35 * max(0, math.cos(c + off)) if walk else 0.0
-        return [P(hx, hy), P(hx + sw * 0.5, hy * 0.5 + lift * 0.5), P(hx + sw, lift)]
+    def thick(pp, wpx, fill):
+        dr.line(pp, fill=fill, width=int(wpx), joint="curve")
+        for p in pp:
+            dr.ellipse([p[0] - wpx / 2, p[1] - wpx / 2, p[0] + wpx / 2, p[1] + wpx / 2], fill=fill)
 
-    for hx, hy, off, shade in ((-0.55, rear[1], math.pi, far_leg), (0.45, front[1], 0, far_leg),
-                               (-0.95, rear[1], 0, near_leg), (0.8, front[1], math.pi, near_leg)):
-        pts = leg(hx, hy, off)
-        dr.line(pts, fill=shade, width=w)
-        dr.ellipse([pts[-1][0] - w * 0.6, pts[-1][1] - w * 0.4, pts[-1][0] + w * 0.6, pts[-1][1] + w * 0.4], fill=shade)
-    a, b = P(*rear), P(*front)
-    dr.line([a, b], fill=color, width=int(1.15 * s))
-    for p in (a, b):
-        dr.ellipse([p[0] - 0.575 * s, p[1] - 0.575 * s, p[0] + 0.575 * s, p[1] + 0.575 * s], fill=color)
-    if kind == "panda":  # vành đen quanh vai
-        sh = P(front[0] - 0.1, front[1] - 0.05)
-        dr.ellipse([sh[0] - 0.5 * s, sh[1] - 0.45 * s, sh[0] + 0.5 * s, sh[1] + 0.45 * s], fill=black)
-    if kind == "tiger":  # sọc đen ngang lưng
-        for fr in (0.2, 0.45, 0.7):
-            px_ = rear[0] + (front[0] - rear[0]) * fr
-            dr.line([P(px_, rear[1] + 0.58), P(px_ - 0.1, rear[1] + 0.12)], fill=black, width=max(5, int(0.16 * s)))
-    wag = math.sin(2 * math.pi * (3.2 if action in ("laugh", "dance", "jump", "run", "talk") else 1.2) * t)
-    if kind == "cat":
-        dr.line([P(rear[0] - 0.2, rear[1] + 0.1), P(rear[0] - 0.95, rear[1] + 0.35 + 0.1 * wag),
-                 P(rear[0] - 1.25 + 0.2 * wag, rear[1] + 1.2), P(rear[0] - 1.0 + 0.3 * wag, rear[1] + 1.9)],
-                fill=color, width=w, joint="curve")
-    elif kind == "dog":
-        dr.line([P(rear[0] - 0.2, rear[1] + 0.15), P(rear[0] - 0.8 + 0.25 * wag, rear[1] + 0.75)], fill=color, width=w)
-    elif kind == "fox":  # đuôi cáo to xù, chóp trắng
-        dr.polygon(ell(rear[0] - 1.0, rear[1] + 0.35, 0.78, 0.34, ang=0.55 + 0.12 * wag), fill=color)
-        tp = P(rear[0] - 1.55, rear[1] + 0.75 + 0.1 * wag)
-        dr.ellipse([tp[0] - 0.3 * s, tp[1] - 0.26 * s, tp[0] + 0.3 * s, tp[1] + 0.26 * s], fill=(255, 255, 255))
-    elif kind == "tiger":
-        dr.line([P(rear[0] - 0.2, rear[1] + 0.1), P(rear[0] - 0.9, rear[1] + 0.3 + 0.1 * wag), P(rear[0] - 1.2, rear[1] + 0.95 + 0.2 * wag)],
-                fill=color, width=w, joint="curve")
-    elif kind == "mouse":  # đuôi chuột dài mảnh màu hồng
-        dr.line([P(rear[0] - 0.3, rear[1] + 0.1), P(rear[0] - 1.0, rear[1] + 0.2 + 0.1 * wag), P(rear[0] - 1.6, rear[1] + 0.8 + 0.25 * wag)],
-                fill=(240, 160, 180), width=max(4, w // 3), joint="curve")
-    elif kind == "pig":
-        dr.line([P(rear[0] - 0.2, rear[1] + 0.2), P(rear[0] - 0.6, rear[1] + 0.55), P(rear[0] - 0.4, rear[1] + 0.85),
-                 P(rear[0] - 0.65, rear[1] + 1.0)], fill=dark, width=max(4, w // 2), joint="curve")
-    else:  # gấu, gấu trúc, thỏ: đuôi ngắn tròn
-        tc = P(rear[0] - 0.45, rear[1] + 0.25)
-        tr = (0.34 if kind == "rabbit" else 0.26) * s
-        dr.ellipse([tc[0] - tr, tc[1] - tr, tc[0] + tr, tc[1] + tr], fill=(255, 255, 255) if kind in ("rabbit", "panda") else dark)
-    # đầu
-    hy = front[1] + 0.85 - (0.45 if action == "cry" else 0.0)
-    hx = front[0] + 0.55
-    H_ = P(hx, hy)
-    r = 0.72 * s
-    if kind in ("cat", "fox"):
-        for sx in (-1, 1):
-            ear = [P(hx + sx * 0.55 - 0.05, hy + 0.2), P(hx + sx * 0.5, hy + 1.05), P(hx + sx * 0.08, hy + 0.55)]
-            dr.polygon(ear, fill=color)
-            if kind == "fox":
-                dr.polygon([ear[0], ear[1], P(hx + sx * 0.3, hy + 0.7)], fill=(60, 40, 35))
-    elif kind in ("bear", "panda", "tiger", "mouse"):
-        for sx in (-1, 1):
-            e = P(hx + sx * 0.48 - 0.05, hy + 0.62)
-            if kind == "mouse":
-                e = P(hx + sx * 0.5 - 0.05, hy + 0.7)
-                mr = 0.46 * s
-                dr.ellipse([e[0] - mr, e[1] - mr, e[0] + mr, e[1] + mr], fill=color)
-                dr.ellipse([e[0] - mr * 0.6, e[1] - mr * 0.6, e[0] + mr * 0.6, e[1] + mr * 0.6], fill=(245, 160, 185))
-                continue
-            er_ = 0.3 * s
-            dr.ellipse([e[0] - er_, e[1] - er_, e[0] + er_, e[1] + er_], fill=black if kind == "panda" else dark)
-    elif kind == "rabbit":
-        for sx in (-1, 1):
-            dr.polygon(ell(hx + sx * 0.26 - 0.12, hy + 1.25, 0.2, 0.68, ang=-sx * 0.12), fill=color)
-            dr.polygon(ell(hx + sx * 0.26 - 0.12, hy + 1.2, 0.09, 0.5, ang=-sx * 0.12), fill=(245, 160, 185))
-    elif kind == "pig":
-        for sx in (-1, 1):
-            dr.polygon([P(hx + sx * 0.55 - 0.05, hy + 0.4), P(hx + sx * 0.8 - 0.1, hy + 0.7), P(hx + sx * 0.3 - 0.1, hy + 0.85)],
-                       fill=dark)
-    dr.ellipse([H_[0] - r, H_[1] - r, H_[0] + r, H_[1] + r], fill=color)
-    if kind == "dog":
-        for sx in (-1, 1):
-            e = P(hx + sx * 0.5 + 0.05, hy + 0.1 - 0.35 * (1 if sx < 0 else 0.6))
-            dr.ellipse([e[0] - 0.28 * s, e[1] - 0.42 * s, e[0] + 0.28 * s, e[1] + 0.42 * s], fill=dark)
-    ex = P(hx + 0.28, hy + 0.12)
-    ex2 = P(hx - 0.12, hy + 0.12)
-    if kind == "panda":  # mảng đen quanh mắt
-        for e in (ex, ex2):
-            dr.ellipse([e[0] - 0.19 * s, e[1] - 0.24 * s, e[0] + 0.19 * s, e[1] + 0.2 * s], fill=black)
-    if kind in ("bear", "dog", "panda", "fox", "tiger"):  # mõm sáng
-        m = P(hx + 0.5, hy - 0.2)
-        dr.ellipse([m[0] - 0.36 * s, m[1] - 0.26 * s, m[0] + 0.36 * s, m[1] + 0.26 * s], fill=light if kind not in ("panda", "fox", "tiger") else (245, 245, 245))
-    if kind == "pig":  # mõm heo
-        m = P(hx + 0.78, hy - 0.1)
-        dr.ellipse([m[0] - 0.42 * s, m[1] - 0.3 * s, m[0] + 0.42 * s, m[1] + 0.3 * s], fill=mix(color, (185, 60, 100), 0.55))
-        for dxn in (-0.14, 0.14):
-            dr.ellipse([m[0] + dxn * s - 0.07 * s, m[1] - 0.08 * s, m[0] + dxn * s + 0.07 * s, m[1] + 0.1 * s], fill=ink)
-    er = 0.1 * s
-    for e in (ex, ex2):
-        eye_col = (255, 255, 255) if kind == "panda" else ink
-        if action == "laugh":
-            dr.arc([e[0] - er * 1.5, e[1] - er, e[0] + er * 1.5, e[1] + er * 1.6], 200, 340, fill=eye_col if kind == "panda" else ink,
-                   width=max(3, int(0.05 * s)))
+    def limb(pts_l, wd, fill):
+        pp = [P(*p) for p in pts_l]
+        thick(pp, wd * U + 2 * o, ink)
+        thick(pp, wd * U, fill)
+
+    def tri(pts_l, fill, out=True):
+        pp = [P(*p) for p in pts_l]
+        if out:
+            dr.line(pp + [pp[0]], fill=ink, width=2 * o, joint="curve")
+            for p in pp:
+                dr.ellipse([p[0] - o, p[1] - o, p[0] + o, p[1] + o], fill=ink)
+        dr.polygon(pp, fill=fill)
+
+    def curve(pts_l, wpx, fill):  # đường cong mượt (cắt góc Chaikin), đầu mút giữ nguyên
+        q = list(pts_l)
+        for _ in range(3 if len(q) > 2 else 0):
+            q = [q[0]] + [v for a, b in zip(q, q[1:]) for v in ((0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]),
+                                                                   (0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]))] + [q[-1]]
+        thick([P(*p) for p in q], wpx, fill)
+
+    def arc(x, y, rx, ry, a0, a1, n=10):  # cung tròn trong toạ độ riêng (góc độ, y hướng lên)
+        return [(x + rx * math.cos(math.radians(a0 + (a1 - a0) * k / n)), y + ry * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+
+    # ---- hình dáng thân và đầu theo tư thế ----
+    if sit:
+        bc, brx, bry, bang = (-0.5, 1.45), 1.05, 1.3, 0.22
+        hx, hy = 0.3, 3.05
+        rear_x, rear_y = -1.35, 0.7
+    else:
+        bc, brx, bry, bang = (-0.15, 1.3), 1.4, 0.95, 0.0
+        hx, hy = 0.6, 2.55
+        rear_x, rear_y = -1.4, 1.35
+    if action == "cry":
+        hy -= 0.3
+        hx += 0.1
+    if action in ("talk", "laugh"):
+        hy += 0.05 * math.sin(w2 * 2.5 * t)
+    if action == "dance":
+        hx += 0.12 * math.sin(w2 * 1.0 * t)
+    wag = math.sin(w2 * (3.2 if action in ("laugh", "dance", "jump", "run", "talk") else 1.2) * t)
+
+    # ---- chân (vẽ trước thân nên chỉ thấy phần dưới thân) ----
+    def paw(x, y, shade):
+        blob(x, y, 0.42, 0.27, shade)
+
+    def stand_leg(hxl, off, shade):
+        if action == "fall":
+            sw, lift = 0.5 * math.sin(w2 * 3 * t + off), 0.6
+        elif action == "jump":
+            sw, lift = 0.3 * math.sin(off), 0.3
+        elif walk:
+            sw, lift = math.sin(c + off) * amp * 0.5, 0.3 * max(0, math.cos(c + off))
         else:
-            dr.ellipse([e[0] - er, e[1] - er, e[0] + er, e[1] + er], fill=eye_col)
-            if kind == "panda":
-                dr.ellipse([e[0] - er * 0.5, e[1] - er * 0.5, e[0] + er * 0.5, e[1] + er * 0.5], fill=ink)
-    nose = P(hx + 0.62, hy - 0.08)
-    if kind != "pig":
-        dr.ellipse([nose[0] - 0.1 * s, nose[1] - 0.08 * s, nose[0] + 0.1 * s, nose[1] + 0.08 * s],
-                   fill=(235, 110, 140) if kind in ("cat", "rabbit", "mouse") else ink)
-    mo = P(hx + 0.4, hy - 0.3)
-    if mouth > 0.15 or action in ("laugh", "surprise"):
-        mh = 0.08 + 0.3 * (1.0 if action in ("laugh", "surprise") else mouth)
-        dr.ellipse([mo[0] - 0.14 * s, mo[1] - mh * s / 2, mo[0] + 0.14 * s, mo[1] + mh * s / 2], fill=ink)
-    elif action == "cry":
-        dr.arc([mo[0] - 0.2 * s, mo[1] - 0.02 * s, mo[0] + 0.2 * s, mo[1] + 0.3 * s], 200, 340, fill=ink, width=max(3, int(0.05 * s)))
+            sw, lift = 0.0, 0.0
+        foot = (hxl + sw, 0.23 + lift)
+        limb([(hxl, 0.9), foot], 0.72, shade)
+        paw(foot[0] + 0.05, foot[1], shade)
+
+    leg_far = black if kind == "panda" else (black if kind == "fox" else dark)
+    leg_near = black if kind in ("panda", "fox") else fur
+    if sit:
+        for hxl, shade in ((-0.05, leg_far), (0.4, leg_near)):
+            limb([(hxl, 0.95), (hxl, 0.25)], 0.6, shade)
+            paw(hxl + 0.05, 0.23, shade)
+    else:
+        for hxl, off, shade in ((-0.5, math.pi, leg_far), (0.35, 0.0, leg_far), (-1.0, 0.0, leg_near), (0.85, math.pi, leg_near)):
+            stand_leg(hxl, off, shade)
+
+    # ---- đuôi (nằm sau thân) ----
+    tx, ty = rear_x, rear_y
+    tw = 0.4 * U
+    if kind == "cat":
+        curve([(tx + 0.2, ty - 0.1), (tx - 0.5, ty + 0.05 + 0.1 * wag), (tx - 0.8 + 0.15 * wag, ty + 0.7), (tx - 0.5 + 0.2 * wag, ty + 1.3)], tw + 2 * o, ink)
+        curve([(tx + 0.2, ty - 0.1), (tx - 0.5, ty + 0.05 + 0.1 * wag), (tx - 0.8 + 0.15 * wag, ty + 0.7), (tx - 0.5 + 0.2 * wag, ty + 1.3)], tw, fur)
+        end = P(tx - 0.5 + 0.2 * wag, ty + 1.3)
+        dr.ellipse([end[0] - tw / 2, end[1] - tw / 2, end[0] + tw / 2, end[1] + tw / 2], fill=dark)
+    elif kind == "dog":
+        pts_ = [(tx + 0.2, ty - 0.1), (tx - 0.35, ty + 0.3), (tx - 0.55 + 0.25 * wag, ty + 0.85)]
+        curve(pts_, 0.42 * U + 2 * o, ink)
+        curve(pts_, 0.42 * U, fur)
+    elif kind == "fox":
+        blob(tx - 0.65, ty + 0.35, 0.95, 0.5, fur, ang=0.55 + 0.1 * wag)
+        e = (tx - 1.35 + 0.05 * wag, ty + 0.75 + 0.1 * wag)
+        blob(e[0], e[1], 0.42, 0.34, (255, 255, 255), ang=0.9)
+    elif kind == "tiger":
+        pts_ = [(tx + 0.2, ty - 0.1), (tx - 0.5, ty + 0.1 + 0.1 * wag), (tx - 0.85 + 0.15 * wag, ty + 0.75)]
+        curve(pts_, 0.4 * U + 2 * o, ink)
+        curve(pts_, 0.4 * U, fur)
+        for fr in (0.5, 1.0):
+            q = P(*(pts_[1][0] + (pts_[2][0] - pts_[1][0]) * fr, pts_[1][1] + (pts_[2][1] - pts_[1][1]) * fr))
+            dr.ellipse([q[0] - 0.2 * U, q[1] - 0.2 * U, q[0] + 0.2 * U, q[1] + 0.2 * U], fill=black)
+    elif kind == "mouse":
+        pts_ = [(tx + 0.3, ty - 0.2), (tx - 0.5, ty - 0.1 + 0.15 * wag), (tx - 1.1, ty + 0.4 + 0.3 * wag), (tx - 1.3, ty + 1.0 + 0.2 * wag)]
+        curve(pts_, 0.17 * U + 2 * o, ink)
+        curve(pts_, 0.17 * U, pink)
+    elif kind == "pig":
+        pts_ = [(tx + 0.2, ty), (tx - 0.2, ty + 0.15), (tx - 0.3, ty + 0.45), (tx - 0.05, ty + 0.6), (tx - 0.1, ty + 0.3)]
+        curve(pts_, 0.14 * U + 2 * o, ink)
+        curve(pts_, 0.14 * U, dark)
+    else:
+        blob(tx - 0.15, ty + 0.05, 0.36 if kind == "rabbit" else 0.3, 0.36 if kind == "rabbit" else 0.3,
+             (255, 255, 255) if kind in ("rabbit", "panda") else dark)
+
+    # ---- thân ----
+    blob(bc[0], bc[1], brx, bry * (1 + 0.012 * math.sin(w2 * 0.5 * t)), fur, ang=bang)
+    if kind in ("cat", "dog", "fox", "tiger", "rabbit", "mouse", "bear"):  # bụng sáng
+        bx, by = (0.0, 1.3) if sit else (0.25, 0.95)
+        bl = light if kind != "bear" else mix(fur, (255, 235, 200), 0.55)
+        blob(bx, by, 0.7 if sit else 0.8, 0.8 if sit else 0.5, bl, ang=bang, out=False)
+    if kind == "tiger":  # sọc lưng
+        for xs in (-1.0, -0.45, 0.1):
+            ytop = bc[1] + bry * math.sqrt(max(0.0, 1 - ((xs - bc[0]) / brx) ** 2)) if not sit else 2.4
+            tri([(xs - 0.14, ytop + 0.02), (xs + 0.14, ytop + 0.02), (xs - 0.05, ytop - 0.55)], black, out=False)
+    if sit:  # đùi sau + bàn chân duỗi ra trước
+        blob(-0.6, 0.7, 0.8, 0.58, leg_near if kind in ("panda", "fox") else fur, ang=0.15)
+        blob(0.25, 0.25, 0.55, 0.28, leg_near if kind in ("panda", "fox") else fur)
+
+    # ---- tai (nằm sau đầu) ----
+    tilt = 0.0
+    if action == "cry":
+        tilt = 0.8
+    elif action == "surprise":
+        tilt = -0.2
+
+    def tall_ear(ex, ey, rx, ry, ang, fill, inner=None):
+        base_c = (ex - math.sin(ang) * ry * 0.85, ey + math.cos(ang) * ry * 0.85)
+        blob(base_c[0], base_c[1], rx, ry, fill, ang=ang)
+        if inner:
+            blob(base_c[0], base_c[1] - 0.05, rx * 0.5, ry * 0.7, inner, ang=ang, out=False)
+
+    if kind in ("cat", "fox", "pig"):
+        for ex, k in ((hx - 0.6, 0), (hx + 0.7, 1)):
+            if kind == "pig":
+                tri([(ex - 0.5, hy + 0.55), (ex + 0.45, hy + 0.65), (ex + 0.3 - 0.55 * (1 - k), hy + 1.5)], mix(fur, (205, 80, 120), 0.3))
+            else:
+                tri([(ex - 0.5, hy + 0.55), (ex + 0.45, hy + 0.65), (ex + 0.02, hy + 1.6)], fur)
+                tri([(ex - 0.28, hy + 0.7), (ex + 0.28, hy + 0.75), (ex + 0.02, hy + 1.3)], black if kind == "fox" else pink, out=False)
+    elif kind in ("bear", "panda", "tiger", "mouse"):
+        big = kind == "mouse"
+        for ex in (hx - 0.75, hx + 0.8):
+            r_ = 0.62 if big else 0.44
+            blob(ex, hy + (0.85 if big else 0.82), r_, r_, black if kind == "panda" else (fur if big or kind == "tiger" else dark))
+            inner = pink if big else (mix(fur, (255, 235, 200), 0.55) if kind in ("bear", "tiger") else None)
+            if inner:
+                blob(ex, hy + (0.85 if big else 0.82) - 0.03, r_ * 0.58, r_ * 0.58, inner, out=False)
+    elif kind == "rabbit":
+        wig = 0.05 * math.sin(w2 * 1.3 * t)
+        tall_ear(hx - 0.55, hy + 0.7, 0.3, 0.82, 0.3 + tilt + wig, fur, pink)
+        tall_ear(hx + 0.5, hy + 0.75, 0.3, 0.82, 0.02 + tilt * 0.6 - wig, fur, pink)
+
+    # ---- đầu ----
+    blob(hx, hy, 1.3, 1.12, fur)
+    if kind == "dog":  # tai cụp
+        blob(hx - 0.7, hy - 0.1, 0.38, 0.72, dark, ang=0.3)
+    if kind == "fox":  # má trắng
+        blob(hx + 0.1, hy - 0.5, 0.7, 0.4, (255, 255, 255), out=False)
+    if kind == "tiger":
+        for dx_ in (-0.35, 0.1, 0.55):
+            curve([(hx + dx_, hy + 1.05), (hx + dx_ - 0.04, hy + 0.65)], 0.13 * U, black)
+        curve([(hx - 1.15, hy - 0.05), (hx - 0.8, hy - 0.1)], 0.11 * U, black)
+        curve([(hx - 1.1, hy - 0.4), (hx - 0.75, hy - 0.35)], 0.11 * U, black)
+    if kind == "cat":
+        for dx_ in (-0.25, 0.1, 0.45):
+            curve([(hx + dx_, hy + 1.04), (hx + dx_ - 0.03, hy + 0.75)], 0.1 * U, dark)
+
+    # ---- mõm ----
+    muz = {"cat": (1.2, -0.3, 0.38, 0.28, light), "dog": (1.2, -0.28, 0.6, 0.42, light),
+           "bear": (1.2, -0.3, 0.55, 0.4, mix(fur, (255, 235, 200), 0.6)), "panda": (1.2, -0.3, 0.5, 0.37, (255, 255, 255)),
+           "rabbit": (1.15, -0.32, 0.42, 0.3, mix(fur, (255, 255, 255), 0.7)), "pig": (1.35, -0.2, 0.55, 0.45, mix(fur, (230, 100, 140), 0.45)),
+           "fox": (1.3, -0.3, 0.6, 0.34, (255, 255, 255)), "tiger": (1.2, -0.3, 0.58, 0.4, (252, 248, 240)),
+           "mouse": (1.28, -0.28, 0.42, 0.3, light)}[kind]
+    mx, my, mrx, mry, mcol = hx + muz[0], hy + muz[1], muz[2], muz[3], muz[4]
+    blob(mx, my, mrx, mry, mcol)
+    if kind == "pig":
+        for dxn in (-0.17, 0.17):
+            blob(mx + 0.2 + dxn * 0.8, my + 0.08, 0.075, 0.13, ink, out=False)
+    else:
+        big_nose = kind in ("dog", "bear", "panda", "fox")
+        nr = (0.19, 0.14) if big_nose else (0.13, 0.09)
+        blob(mx + mrx * 0.45, my + mry * 0.5, nr[0], nr[1], ink if big_nose else (235, 110, 140), out=False)
+
+    # ---- mắt ----
+    eyes = [(hx + 0.12, hy + 0.2), (hx + 0.85, hy + 0.2)]
+    er = 0.26 * (1.2 if action == "surprise" else 1.0)
+    if kind == "panda":
+        for (ex, ey), a_ in zip(eyes, (0.45, -0.45)):
+            blob(ex, ey - 0.02, 0.36, 0.46, black, ang=a_, out=False)
+    blink = (t % 3.7) < 0.12 and action not in ("laugh", "cry", "surprise")
+    for ex, ey in eyes:
+        if action == "laugh" or blink or action == "cry":
+            pts_ = arc(ex, ey - 0.05, 0.24, 0.2, 20, 160)
+            curve(pts_, max(4, 0.08 * U), ink if not (kind == "panda") else (255, 255, 255))
+        else:
+            if dim_fur or kind == "panda":
+                blob(ex, ey, er * 1.2, er * 1.3, (255, 255, 255), out=False)
+            blob(ex, ey, er, er * 1.1, ink, out=False)
+            hp = P(ex + 0.09, ey + 0.11)
+            hr_ = 0.095 * U
+            dr.ellipse([hp[0] - hr_, hp[1] - hr_, hp[0] + hr_, hp[1] + hr_], fill=(255, 255, 255))
+            lp = P(ex - 0.08, ey - 0.1)
+            hr2 = 0.045 * U
+            dr.ellipse([lp[0] - hr2, lp[1] - hr2, lp[0] + hr2, lp[1] + hr2], fill=(255, 255, 255))
+    if action == "cry":  # lông mày buồn + nước mắt chảy
+        for (ex, ey), sg in zip(eyes, (-1, 1)):
+            curve([(ex - 0.25 * sg, ey + 0.35 + 0.1), (ex + 0.25 * sg, ey + 0.35 - 0.0)], max(4, 0.07 * U), ink)
         for k in range(2):
-            yy = ((t * 260 + k * 90) % 130)
-            dr.ellipse([ex[0] - 6 - k * 24 * F, ex[1] + 12 + yy, ex[0] + 6 - k * 24 * F, ex[1] + 28 + yy], fill=(110, 190, 255))
-    elif kind != "pig":
-        dr.arc([mo[0] - 0.2 * s, mo[1] - 0.18 * s, mo[0] + 0.2 * s, mo[1] + 0.12 * s], 20, 160, fill=ink, width=max(3, int(0.05 * s)))
-    if kind == "tiger":  # sọc trên trán
-        for dxs in (-0.18, 0.1, 0.38):
-            a1, a2 = P(hx + dxs, hy + 0.7), P(hx + dxs - 0.03, hy + 0.45)
-            dr.line([a1, a2], fill=black, width=max(4, int(0.1 * s)))
-    if kind not in ("pig",) and action not in ("cry", "surprise"):  # má hồng cho dễ thương
-        cheek = P(hx + 0.05, hy - 0.15)
-        dr.ellipse([cheek[0] - 0.15 * s, cheek[1] - 0.08 * s, cheek[0] + 0.15 * s, cheek[1] + 0.08 * s], fill=(255, 140, 160))
-    if kind == "cat":  # ria mép
-        for dy in (-0.05, 0.1):
-            a1, a2 = P(hx + 0.55, hy - 0.12 + dy), P(hx + 1.25, hy - 0.2 + dy * 2)
-            dr.line([a1, a2], fill=ink, width=max(2, int(0.025 * s)))
-    return H_, r
+            for j, (ex, ey) in enumerate(eyes):
+                yy = ((t * 2.2 + k * 0.5 + j * 0.2) % 1.0)
+                q = P(ex - 0.05, ey - 0.25 - yy * 1.0)
+                rr = (0.11 if k == 0 else 0.08) * U
+                dr.ellipse([q[0] - rr * 0.8, q[1] - rr, q[0] + rr * 0.8, q[1] + rr * 1.3], fill=(110, 190, 255))
+
+    # ---- má hồng ----
+    if action not in ("cry",):
+        cb = mix(fur, (255, 90, 130), 0.55) if kind not in ("pig",) else (240, 90, 130)
+        if kind == "fox" or kind == "panda" or kind == "rabbit" or lum > 235:
+            cb = (255, 150, 170)
+        dr.polygon(ell(hx - 0.1, hy - 0.2, 0.25, 0.14), fill=cb)
+
+    # ---- miệng ----
+    my0 = my - mry * 0.35 if kind != "pig" else my - mry - 0.02
+    mc = mx + (0.05 if kind != "pig" else 0)
+    open_m = mouth > 0.15 or action in ("laugh", "surprise")
+    if open_m:
+        k_ = 1.0 if action in ("laugh", "surprise") else mouth
+        mh = 0.1 + 0.36 * k_
+        mw = 0.24 if action != "surprise" else 0.16
+        blob(mc, my0 - mh / 2 - 0.03, mw, mh / 2 + 0.03, ink, out=False)
+        if mh > 0.22:
+            blob(mc, my0 - mh / 2 - 0.12, mw * 0.65, mh * 0.28, (235, 100, 120), out=False)
+    elif action == "cry":
+        curve([(mc - 0.2, my0 - 0.22), (mc, my0 - 0.12 + 0.03 * math.sin(w2 * 6 * t)), (mc + 0.2, my0 - 0.22)], max(4, 0.06 * U), ink)
+    else:
+        curve([(mc + k * 0.1, my0 - 0.13 * (1 - (k / 2.0) ** 2)) for k in (-2, -1, 0, 1, 2)], max(3, 0.05 * U), ink)
+    if kind == "rabbit" and not open_m:  # răng cửa
+        blob(mc, my0 - 0.2, 0.08, 0.1, (255, 255, 255), out=False)
+    if kind in ("cat", "mouse", "tiger", "rabbit"):  # ria mép
+        wl = 0.5 if kind != "rabbit" else 0.4
+        for dyw in (0.05, -0.1):
+            curve([(mx + 0.2, my + dyw), (mx + 0.2 + wl, my + dyw * 2.2 + 0.05)], max(2, 0.03 * U), ink)
+
+    # ---- tay giơ lên theo động tác (vẫy, chỉ, vỗ tay, khóc lau mắt) ----
+    def arm_to(tgt):  # chi trước ngắn mập, mọc từ vai
+        sh_ = (0.75, 1.55) if sit else (0.9, 1.25)
+        limb([sh_, tgt], 0.5, leg_near)
+        blob(tgt[0], tgt[1], 0.34, 0.3, leg_near)
+
+    if action == "wave":
+        arm_to((2.0 + 0.12 * math.sin(w2 * 3 * t), 1.95 + 0.25 * math.sin(w2 * 3 * t + 1)))
+    elif action == "point":
+        arm_to((2.35, 1.45))
+    elif action == "clap":
+        arm_to((1.7 - 0.1 * math.sin(w2 * 3 * t), 1.35))
+    elif action == "dance":
+        arm_to((1.9, 2.1 + 0.4 * math.sin(w2 * 2 * t)))
+    elif action == "think":
+        arm_to((1.5, 1.55))
+    elif action == "cry":
+        arm_to((hx + 0.55, hy - 0.15 + 0.06 * math.sin(w2 * 6 * t)))
+    return P(hx, hy), U * (1.25 + (0.35 if kind in ("cat", "fox", "pig") else 0.0) + (1.1 if kind == "rabbit" else 0.0) + (0.1 if kind in ("bear", "panda", "tiger", "mouse") else 0.0))
 
 
 # ============================================================ biểu tượng cảm xúc
@@ -1678,7 +1876,8 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
             animate_bg(sc["background"], dr, T, is_painted(sc["background"]))
             env = float(env_all[min(fi, len(env_all) - 1)])
             n = len(sc["characters"])
-            s = {1: 84, 2: 76}.get(n, 64)
+            s = {1: 96, 2: 86}.get(n, 72)               # người: cao ~6,9 s => 500-660px
+            s_an = s * {1: 0.97, 2: 0.85}.get(n, 0.8)  # thú: thân rộng hơn nên thu nhỏ khi đứng chung để không chồng nhau
             # ---- trạng thái từng nhân vật tại thời điểm này ----
             st_ = []
             for ci, ch in enumerate(sc["characters"]):
@@ -1691,7 +1890,7 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
                 seg_t, act = segs[k]
                 prev_act = segs[k - 1][1] if k > 0 else act
                 facing = 1 if (ch["side"] != "right" or n == 1) else -1
-                spans, x0 = [], W * SIDES[ch["side"]]
+                spans, x0 = [], W * (SIDES3 if n == 3 else SIDES)[ch["side"]]
                 tot = 0.0
                 for j, (t_, a_) in enumerate(segs):
                     end_ = segs[j + 1][0] if j + 1 < len(segs) else sc["dur"]
@@ -1701,8 +1900,11 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
                 cx = x0 - facing * tot / 2 + facing * (sum(spans[:k]) + spans[k] * smooth((lt - seg_t) / max(0.01, (segs[k + 1][0] if k + 1 < len(segs) else sc["dur"]) - seg_t)))
                 if ch["enter"] is not None and not ch.get("from_box"):
                     cx += (1 - smooth((lt - te) / 0.5)) * (-1 if ch["side"] != "right" else 1) * W * 0.4
-                cx = min(max(cx, 140), W - 140)
-                st_.append({"cx": cx, "facing": facing, "act": act, "prev": prev_act, "lt_act": lt - seg_t, "ci": ci, "ch": ch,
+                kind0 = species(ch["name"])
+                s_c = s if kind0 == "human" else s_an
+                mg = 110 + (1.5 * s if kind0 == "human" else 2.4 * 1.3 * s_c)   # cách mép >= 110px (vùng an toàn Reels)
+                cx = min(max(cx, mg), W - mg)
+                st_.append({"s": s_c, "cx": cx, "facing": facing, "act": act, "prev": prev_act, "lt_act": lt - seg_t, "ci": ci, "ch": ch,
                             "dy": 0.0, "te": te})
             # nhân vật chui ra từ trong hộp: đứng đúng chỗ cái hộp, nhô dần lên trong 0,6 giây (hộp vẽ sau nên che phần dưới)
             for state in st_:
@@ -1720,12 +1922,13 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
                     return None
                 animal = species(state["ch"]["name"]) != "human"
                 f = state["facing"]
+                ss = state["s"]
                 if where == "over":
-                    return state["cx"], ground - 7.2 * s
+                    return state["cx"], ground - (6.2 * 1.3 if animal else 7.6) * ss
                 if where == "front":
-                    return state["cx"] + f * (1.9 if animal else 1.7) * s, ground - (0.1 if animal else 2.9) * s
+                    return state["cx"] + f * (3.3 if animal else 1.9) * ss, ground - (0.1 if animal else 3.0) * ss
                 if where == "ground":  # đủ xa để tên hai nhân vật không dính vào nhau
-                    return state["cx"] + f * 3.0 * s, ground
+                    return state["cx"] + f * (4.2 if animal else 3.0) * ss, ground
                 return (W * 0.82 if n == 1 else W * 0.5), ground - 5
             shown = [pr for pr in sc["props"] if pr["beat"] <= bi]
             for pr in shown:
@@ -1746,9 +1949,10 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
                 tt = state["lt_act"] + ci * 0.37
                 gy = ground + state.get("dy", 0.0)
                 if not state.get("dy"):
-                    dr.ellipse([cx - 1.7 * s, ground - 10, cx + 1.7 * s, ground + 22], fill=mix(img.getpixel((int(min(max(cx, 0), W - 1)), min(H - 1, ground + 30))), (0, 0, 0), 0.3))
+                    sw_ = 1.8 * s if kind == "human" else 3.0 * s_an
+                    dr.ellipse([cx - sw_, ground - 10, cx + sw_, ground + 22], fill=mix(img.getpixel((int(min(max(cx, 0), W - 1)), min(H - 1, ground + 30))), (0, 0, 0), 0.3))
                 if kind != "human":
-                    head, hr = draw_animal(dr, kind, cx - facing * 0.3 * s, gy, s, PALETTE[ch["color"]], act, tt, facing, mouth)
+                    head, hr = draw_animal(dr, kind, cx - facing * 0.3 * s_an, gy, s_an, PALETTE[ch["color"]], act, tt, facing, mouth)
                     top = (head[0], head[1] - hr - 6)
                 else:
                     pose = act_pose(act, tt)
@@ -1765,10 +1969,10 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
                     head = pts["head"]
                     top = (head[0], head[1] - HEADR * s - 6)
                 if state.get("dy", 0.0) < 0.3 * s:  # đang chui ra khỏi hộp thì chưa hiện tên
-                    text_outline(dr, (cx, ground + 70), ch["name"], font(44), width=5)
+                    text_outline(dr, (cx, ground + 64), ch["name"], font(40 if n == 1 else 36), width=5)
                 tops[ci] = top
-                if is_speaker:
-                    anchor = head
+                if is_speaker:   # đuôi bóng thoại chạm đỉnh đầu (đầu giờ to hơn nên nhích điểm neo lên)
+                    anchor = (head[0], head[1] - max(0.0, (hr * 0.8 if kind != "human" else HEADR * s) - 100))
             # ---- đồ vật nhỏ ở phía trước nhân vật ----
             slot = {}
             for pr in shown:
@@ -1799,9 +2003,9 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
                     em = EMOTE_OF_ACTION[state["act"]]
                 if em and ci in tops:
                     is_sp = bool(sc["speaker"]) and sc["speaker"].lower() == state["ch"]["name"].lower() and beat["bubble"]
-                    draw_emote(dr, em, tops[ci][0] + (70 if is_sp else 0), tops[ci][1], lt, s / 60)
+                    draw_emote(dr, em, tops[ci][0] + (70 if is_sp else 0), tops[ci][1], lt, state["s"] / 60)
             if sc["bubble"] and beat["bubble"]:
-                bubble(dr, sc["bubble"], anchor or (W / 2, 900))
+                bubble(dr, sc["bubble"], anchor or (W / 2, 950))
             # ---- máy quay: mỗi vế câu đẩy vào một nhịp và lia theo người đang diễn ----
             act_x = [x["cx"] for x in st_ if x and (x["act"] not in ("idle",) or x["ci"] in _mentions(sc, beat["text"]))] or [W / 2]
             cam += (sum(act_x) / len(act_x) - cam) * 0.12
@@ -1809,7 +2013,7 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
             if z > 1.001:
                 nw, nh = W / z, H / z
                 cxm = W / 2 + max(-60, min(60, (cam - W / 2) * 0.25))
-                left, top_ = min(max(0.0, cxm - nw / 2), W - nw), min(max(0.0, 900 - nh / 2), H - nh)
+                left, top_ = min(max(0.0, cxm - nw / 2), W - nw), min(max(0.0, 950 - nh / 2), H - nh)
                 img = img.crop((left, top_, left + nw, top_ + nh)).resize((W, H), Image.BILINEAR)
                 dr = ImageDraw.Draw(img)
             if prev_last is not None and lt < 0.22:  # chuyển cảnh mềm thay vì cắt cụt
