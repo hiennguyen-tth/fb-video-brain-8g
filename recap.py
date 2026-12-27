@@ -1,12 +1,13 @@
 """Video TÓM TẮT có giọng đọc: AI nghe hiểu video gốc -> viết lời dẫn bằng ngôn ngữ đích ->
-đọc thành giọng nói (Piper, chạy local) -> ghép lên đúng cảnh, tiếng gốc vặn nhỏ làm nền."""
+đọc thành giọng nói (VieNeu-TTS, chạy local) -> ghép lên đúng cảnh, tiếng gốc vặn nhỏ làm nền."""
+import os
 import re
 import shutil
 import subprocess
+import unicodedata
 import wave
 from pathlib import Path
 
-import requests
 from pydantic import BaseModel, Field
 
 import config as C
@@ -144,91 +145,67 @@ def write_script(segments, notes, chapters, duration, lang):
     return {"scenes": scenes, **ai.fix_fields(post, ("title", "hook", "caption"))}
 
 
-# =============== 2. ĐỌC THÀNH GIỌNG NÓI (local) ===============
-_voice = None
+# =============== 2. ĐỌC THÀNH GIỌNG NÓI (local, VieNeu-TTS) ===============
+# VieNeu-TTS (https://github.com/pnnbao97/VieNeu-TTS): giọng đọc tiếng Việt chạy hoàn toàn trên máy bạn.
+# Cài bằng: pip install vieneu. Mô hình tự tải về thư mục voices/huggingface/ ở lần chạy đầu tiên (cần mạng một lần).
+_engine = {"tts": None, "ok": False}
+_warned = set()
+_tts_fail = 0  # số câu liên tiếp phải thay bằng im lặng; quá nhiều nghĩa là giọng đọc hỏng thật
 
 
-DEFAULT_VOICE = "vi_VN-vais1000-medium"
-_KNOWN = {"vais1000": "vi_VN-vais1000-medium", "25hours_single": "vi_VN-25hours_single-low",
-          "25hours": "vi_VN-25hours_single-low", "vivos": "vi_VN-vivos-x_low"}
-_PIPER_NAME = re.compile(r"^[a-z]{2,3}_[A-Z]{2}-[A-Za-z0-9_]+-(x_low|low|medium|high)$")
-_DASHES = str.maketrans({"–": "-", "—": "-", "‐": "-", "‑": "-", "−": "-"})  # các loại gạch ngang lạ do sao chép
-_resolved = {}
+def _tts_engine():
+    if _engine["tts"] is None:
+        os.environ.setdefault("HF_HOME", str(C.ROOT / "voices" / "huggingface"))  # mô hình nằm gọn trong thư mục dự án
+        try:
+            from vieneu import Vieneu
+        except ImportError:
+            raise ImportError("Chưa cài VieNeu-TTS. Chạy: pip install vieneu")
+        print("   🎙  Nạp VieNeu-TTS (lần đầu tải mô hình về thư mục voices/, cần mạng; các lần sau chạy offline)...")
+        _engine["tts"] = Vieneu(mode=C.TTS_MODE) if C.TTS_MODE else Vieneu()
+    return _engine["tts"]
+
+
+def list_voices():
+    """Danh sách giọng có sẵn của VieNeu-TTS: [(nhãn mô tả, mã giọng)]."""
+    return list(_tts_engine().list_preset_voices())
+
+
+def _plain(s):
+    s = unicodedata.normalize("NFD", str(s).lower().replace("đ", "d"))
+    return re.sub(r"[^a-z0-9]+", "", "".join(c for c in s if unicodedata.category(c) != "Mn"))
 
 
 def resolve_voice(name=None):
-    """Chuẩn hoá tên giọng Piper. Tự sửa các lỗi gõ thường gặp (để trống, thiếu phần chất lượng, gạch ngang lạ,
-    chỉ ghi 'vais1000'...) và báo rõ, thay vì để cả video chết giữa chừng."""
+    """Mã giọng VieNeu ứng với TTS_VOICE. Để trống = giọng mặc định. Gõ không dấu, thiếu hoa thường vẫn hiểu.
+    Gõ sai hẳn thì báo kèm danh sách giọng hợp lệ và dùng giọng mặc định, không để cả video chết giữa chừng."""
     raw = (name if name is not None else C.TTS_VOICE or "").strip().strip("\"'")
-    if raw in _resolved:
-        return _resolved[raw]
-    n = raw.translate(_DASHES)
-    out, note = None, ""
-    if n.lower().endswith(".onnx") or _PIPER_NAME.match(n):
-        out = n
-    else:
-        key = re.sub(r"[^a-z0-9_]+", "_", n.lower())
-        out = next((v for k, v in _KNOWN.items() if k in key), None)
-        if out:
-            note = f"Tên giọng '{raw}' chưa đúng dạng, đã hiểu là {out}."
-    if out is None:
-        out = DEFAULT_VOICE
-        note = (("TTS_VOICE đang để trống" if not raw else f"TTS_VOICE='{raw}' không phải tên giọng Piper")
-                + f", tạm dùng {out}.\n   Giọng Piper hợp lệ: vi_VN-vais1000-medium, vi_VN-25hours_single-low, "
-                  "vi_VN-vivos-x_low.\n   Muốn dùng giọng macOS (như Linh): ghi TTS_ENGINE=say và TTS_SAY_VOICE=Linh. "
-                  "Nghe thử: python main.py voicetest")
-    if note:
-        print(f"   ⚠️  {note}")
-    _resolved[raw] = out
-    return out
+    if not raw:
+        return None
+    voices = list_voices()
+    for _, vid in voices:
+        if raw == vid:
+            return vid
+    n = _plain(raw)
+    for _, vid in voices:
+        if n == _plain(vid):
+            return vid
+    for label, vid in voices:
+        if n and (n in _plain(vid) or n in _plain(label)):
+            return vid
+    if raw not in _warned:
+        _warned.add(raw)
+        print(f"   ⚠️  TTS_VOICE='{raw}' không có trong VieNeu-TTS, tạm dùng giọng mặc định.\n"
+              "   Giọng hợp lệ (ghi mã trong ngoặc vào .env):\n"
+              + "\n".join(f"     {label}  (TTS_VOICE={vid})" for label, vid in voices)
+              + "\n   Nghe thử tất cả: python main.py voicetest")
+    return None
 
 
 def voice_label():
     """Mô tả giọng đang dùng, để in ra màn hình mỗi lần dựng video (khỏi phải đoán)."""
     if C.TTS_ENGINE == "say":
         return f"giọng macOS '{C.TTS_SAY_VOICE}'"
-    spk = f", người nói số {C.TTS_SPEAKER}" if C.TTS_SPEAKER is not None else ""
-    return f"Piper {resolve_voice()}{spk}, tốc độ {C.TTS_SPEED:g}"
-
-
-def _voice_files(name=None):
-    """Tự tải giọng Piper lần đầu (vd vi_VN-vais1000-medium), lần sau dùng file có sẵn.
-    name cũng có thể là đường dẫn tới file .onnx của bạn (cần file .onnx.json cùng tên bên cạnh)."""
-    name = resolve_voice(name)
-    own = Path(name).expanduser()
-    if own.suffix == ".onnx":
-        if not own.exists() or not Path(str(own) + ".json").exists():
-            raise RuntimeError(f"Không thấy giọng {own} (cần cả file {own.name} và {own.name}.json)")
-        return own
-    d = C.ROOT / "voices"
-    d.mkdir(exist_ok=True)
-    onnx, cfg = d / f"{name}.onnx", d / f"{name}.onnx.json"
-    if onnx.exists() and cfg.exists():
-        return onnx
-    lang, rest = name.split("-", 1)
-    speaker, quality = rest.rsplit("-", 1)
-    base = (f"https://huggingface.co/rhasspy/piper-voices/resolve/main/"
-            f"{lang.split('_')[0]}/{lang}/{speaker}/{quality}/{name}")
-    for url, dst in ((base + ".onnx", onnx), (base + ".onnx.json", cfg)):
-        print(f"   ⬇️  tải giọng đọc {dst.name} (chỉ lần đầu)...")
-        with requests.get(url, stream=True, timeout=120) as r:
-            r.raise_for_status()
-            with open(dst.with_suffix(dst.suffix + ".part"), "wb") as f:
-                for chunk in r.iter_content(1 << 20):
-                    f.write(chunk)
-        dst.with_suffix(dst.suffix + ".part").replace(dst)
-    return onnx
-
-
-_voices = {}  # giọng Piper đã nạp, để đổi giọng giữa chừng (vd khi nghe thử) không phải nạp lại
-
-
-def _get_voice(name=None):
-    from piper import PiperVoice
-    key = resolve_voice(name)
-    if key not in _voices:
-        _voices[key] = PiperVoice.load(str(_voice_files(key)))
-    return _voices[key]
+    return f"VieNeu-TTS {C.TTS_MODE or 'v3turbo'}, giọng {C.TTS_VOICE or 'mặc định'}, tốc độ {C.TTS_SPEED:g}"
 
 
 def _silence(out_wav, seconds=0.25):
@@ -240,36 +217,22 @@ def _silence(out_wav, seconds=0.25):
         wf.writeframes(b"\x00\x00" * int(22050 * seconds))
 
 
-_tts_fail = 0  # số câu liên tiếp phải thay bằng im lặng; quá nhiều nghĩa là giọng đọc hỏng thật
-
-
-_warned_spk = set()
-
-
-def _tts_piper(text, out_wav, voice=None, speaker=None):
-    v = _get_voice(voice)
-    spk = C.TTS_SPEAKER if speaker is None else speaker  # giọng nhiều người nói: chọn người thứ mấy
-    n = getattr(getattr(v, "config", None), "num_speakers", None)
-    if spk is not None and n is not None:
-        if n <= 1:
-            spk = None  # giọng chỉ có một người nói thì không cần chọn
-        elif spk >= n:
-            if (voice, spk) not in _warned_spk:
-                _warned_spk.add((voice, spk))
-                print(f"   ⚠️  TTS_SPEAKER={spk} vượt quá số người nói của giọng này (0 đến {n - 1}), tạm dùng người số 0")
-            spk = 0
-    with wave.open(str(out_wav), "wb") as wf:
-        if hasattr(v, "synthesize_wav"):  # piper-tts >= 1.3
-            try:
-                from piper import SynthesisConfig
-                v.synthesize_wav(text, wf, syn_config=SynthesisConfig(length_scale=C.TTS_SPEED, speaker_id=spk))
-            except ImportError:
-                v.synthesize_wav(text, wf)
-        else:  # bản cũ
-            kw = {"length_scale": C.TTS_SPEED}
-            if spk is not None:
-                kw["speaker_id"] = spk
-            v.synthesize(text, wf, **kw)
+def _tts_vieneu(text, out_wav, voice=None):
+    eng = _tts_engine()
+    vid = resolve_voice(voice)
+    audio = eng.infer(text=text, **({"voice": vid} if vid else {}))
+    if audio is None or len(audio) == 0:
+        raise EOFError("VieNeu-TTS không tạo ra âm thanh")
+    raw = Path(out_wav).with_suffix(".raw.wav")
+    eng.save(audio, raw)
+    tempo = 1.0 / C.TTS_SPEED if C.TTS_SPEED > 0 else 1.0  # TTS_SPEED nhỏ hơn 1 = đọc nhanh hơn
+    af = ["-af", f"atempo={min(2.0, max(0.5, tempo)):.3f}"] if abs(tempo - 1) > 0.01 else []
+    try:
+        subprocess.run([C.FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw), "-ar", "44100", "-ac", "1"]
+                       + af + [str(out_wav)], check=True)
+    finally:
+        raw.unlink(missing_ok=True)
+    _engine["ok"] = True
 
 
 def _tts_say(text, out_wav, voice=None):
@@ -290,20 +253,23 @@ def tts(text, out_wav, engine=None, voice=None, speaker=None):
     if engine == "say":
         return _tts_say(text, out_wav, voice)
     try:
-        _tts_piper(text, out_wav, voice, speaker)
+        _tts_vieneu(text, out_wav, voice)
         _tts_fail = 0
-    except ImportError:
+    except ImportError as e:
         if shutil.which("say"):
-            print("   ⚠️  Chưa cài piper-tts (pip install piper-tts), tạm dùng giọng macOS")
+            print(f"   ⚠️  {e}. Tạm dùng giọng macOS.")
             C.TTS_ENGINE = "say"
             return _tts_say(text, out_wav, voice)
-        raise RuntimeError("Chưa cài piper-tts. Chạy: pip install piper-tts")
-    except (wave.Error, EOFError):
-        # Piper không tạo ra âm thanh nào cho câu này (câu quá lạ). Thay bằng im lặng, đừng làm chết cả video.
+        raise RuntimeError(str(e))
+    except Exception as e:
+        if not _engine["ok"]:  # chưa đọc được câu nào: lỗi cài đặt hoặc tải mô hình, dừng ngay cho bạn biết
+            raise RuntimeError(f"VieNeu-TTS không chạy được: {e}\n"
+                               "   Kiểm tra: đã chạy 'pip install vieneu' chưa, máy có mạng để tải mô hình lần đầu chưa. "
+                               "Tạm thời có thể dùng giọng macOS: TTS_ENGINE=say") from e
+        # Câu quá lạ không đọc được: thay bằng im lặng, đừng làm chết cả video.
         _tts_fail += 1
         if _tts_fail > 25:
-            raise RuntimeError("Giọng đọc liên tục không tạo ra âm thanh. Kiểm tra lại piper-tts và file giọng "
-                               "trong thư mục voices/.")
+            raise RuntimeError("Giọng đọc liên tục không tạo ra âm thanh. Kiểm tra lại VieNeu-TTS.") from e
         _silence(out_wav)
 
 

@@ -38,7 +38,6 @@
   python main.py musiclist                    # xem nhạc của bạn trong music/ (không lời) và music/loi/ (có lời)
   python main.py voicecheck                   # xem CHÍNH XÁC giọng nào đang được dùng và vì sao
   python main.py voicetest                    # nghe thử các giọng đọc để chọn giọng ưng ý
-  python main.py voicetest --speakers         # nghe thử từng người nói (nam/nữ) của giọng nhiều người
   python main.py disk                         # xem ổ đĩa còn bao nhiêu, thứ gì chiếm chỗ
   python main.py clean                        # xoá file render của video đã đăng xong
   python main.py clean --deep                 # dọn thêm mọi thứ còn sót (video dựng dở, file nghe thử...)
@@ -403,11 +402,11 @@ def voice_check(play=True):
                       + "): dòng CUỐI CÙNG thắng. Xoá bớt cho khỏi nhầm.")
     print(f"\n🎙  Chương trình ĐANG DÙNG: {recap.voice_label()}")
     if C.TTS_ENGINE == "say":
-        print("   (đang dùng giọng macOS vì TTS_ENGINE=say. Muốn dùng Piper: TTS_ENGINE=piper)")
+        print("   (đang dùng giọng macOS vì TTS_ENGINE=say. Muốn dùng VieNeu-TTS: TTS_ENGINE=vieneu)")
     else:
         try:
-            f = recap._voice_files()
-            print(f"   file giọng: {f} ({f.stat().st_size / 1024 ** 2:.0f}MB)" if Path(f).exists() else f"   file giọng: {f}")
+            vid = recap.resolve_voice()
+            print(f"   mã giọng VieNeu: {vid or '(mặc định)'}")
         except Exception as e:
             print(f"   ⚠️  chưa nạp được giọng: {e}")
     out = C.ROOT / "voices" / "mau"
@@ -422,25 +421,30 @@ def voice_check(play=True):
 
 
 # ---------- Nghe thử giọng đọc ----------
-PIPER_VOICES = ["vi_VN-vais1000-medium", "vi_VN-25hours_single-low", "vi_VN-vivos-x_low"]
 SAMPLE_TEXT = ("Xin chào các bạn. Hôm nay mình sẽ kể cho các bạn nghe một câu chuyện rất thú vị. "
                "Hãy cùng xem nhé!")
 
 
 def voice_test(text=None, play=True):
-    """Tạo bản nghe thử cùng một câu bằng mọi giọng có thể dùng, để bạn chọn giọng ưng ý."""
+    """Tạo bản nghe thử cùng một câu bằng mọi giọng của VieNeu-TTS (và giọng tiếng Việt của macOS nếu có)."""
     text = text or SAMPLE_TEXT
     out = C.ROOT / "voices" / "mau"
     out.mkdir(parents=True, exist_ok=True)
     made = []
-    print("Đang tạo bản nghe thử (giọng nào chưa có sẽ được tải về, chỉ lần đầu)...")
-    for name in PIPER_VOICES:
+    print("Đang tạo bản nghe thử (lần đầu sẽ tải mô hình VieNeu-TTS về máy)...")
+    try:
+        voices = recap.list_voices()
+    except Exception as e:
+        print(f"   ❌ VieNeu-TTS: {e}")
+        voices = []
+    for label, vid in voices:
         try:
-            wav = out / f"{name}.wav"
-            recap.tts(text, wav, engine="piper", voice=name)
-            made.append((f"Piper: {name}", wav, f"TTS_ENGINE=piper\n   TTS_VOICE={name}"))
+            wav = out / f"vieneu_{re.sub(r'[^A-Za-z0-9]+', '_', vid)}.wav"
+            recap.tts(text, wav, engine="vieneu", voice=vid)
+            made.append((f"VieNeu: {label}", wav, f"TTS_ENGINE=vieneu\n   TTS_VOICE={vid}"))
         except Exception as e:
-            print(f"   ❌ {name}: {e}")
+            print(f"   ❌ {vid}: {e}")
+            break
     if shutil.which("say"):  # giọng tiếng Việt có sẵn của macOS
         r = subprocess.run(["say", "-v", "?"], capture_output=True, text=True)
         for line in r.stdout.splitlines():
@@ -464,35 +468,6 @@ def voice_test(text=None, play=True):
             subprocess.run(["afplay", str(wav)])
     print("\nĐổi giọng xong thì khởi động lại chương trình. Video đang làm dở: xoá thư mục work/<số job>/dub "
           "để cả video dùng cùng một giọng.")
-
-
-def speaker_test(voice, text=None, play=True, count=16):
-    """Giọng Piper có nhiều người nói (nam, nữ khác nhau): tạo bản nghe thử từng người để bạn chọn."""
-    text = text or SAMPLE_TEXT
-    voice = recap.resolve_voice(voice)
-    onnx = recap._voice_files(voice)
-    try:
-        n = int(json.loads(Path(str(onnx) + ".json").read_text(encoding="utf-8")).get("num_speakers", 1))
-    except (OSError, ValueError):
-        n = 1
-    if n <= 1:
-        print(f"Giọng {voice} chỉ có 1 người nói, không có gì để chọn thêm.")
-        return
-    ids = list(range(min(n, max(1, count))))
-    out = C.ROOT / "voices" / "mau"
-    out.mkdir(parents=True, exist_ok=True)
-    print(f"Giọng {voice} có {n} người nói (số 0 đến {n - 1}). Tạo bản nghe thử {len(ids)} người đầu...")
-    for sid in ids:
-        wav = out / f"{voice}_nguoi{sid}.wav"
-        try:
-            recap.tts(text, wav, engine="piper", voice=voice, speaker=sid)
-        except Exception as e:
-            print(f"   ❌ người số {sid}: {e}")
-            continue
-        print(f"\n▶ Người nói số {sid}   (muốn dùng: TTS_VOICE={voice}  TTS_SPEAKER={sid})")
-        if play and shutil.which("afplay"):
-            subprocess.run(["afplay", str(wav)])
-    print(f"\nXem thêm người khác: python main.py voicetest --speakers {voice} --count {n}")
 
 
 # ---------- Video người que ----------
@@ -1279,8 +1254,8 @@ def analyze_job(job, fresh=False):
         # 7. Phụ đề: dịch nếu là tiếng nước ngoài, giữ nguyên nếu đã đúng ngôn ngữ đích
         main_subs = C.SUBS_MAIN == "on" or (C.SUBS_MAIN == "auto" and foreign)
         need_dub = C.DUB_ENABLED and foreign
-        if need_dub and C.TTS_ENGINE == "piper":
-            recap.resolve_voice()  # báo/sửa tên giọng sai ngay bây giờ, không đợi tới lúc lồng tiếng
+        if need_dub and C.TTS_ENGINE == "vieneu":
+            recap.resolve_voice()  # báo tên giọng sai ngay bây giờ, không đợi tới lúc lồng tiếng
         if need_dub and st.has("sub_texts") and not st.get("subs_full"):
             st.drop("sub_texts")  # lồng tiếng cần dịch toàn bộ, lần trước mới dịch một phần
         if not _resumed(st, "sub_texts", "Phụ đề"):
@@ -1879,9 +1854,6 @@ def main():
     vt = sub.add_parser("voicetest")
     vt.add_argument("--text", help="câu muốn nghe thử (mặc định là một câu mẫu)")
     vt.add_argument("--no-play", action="store_true", help="chỉ tạo file, không tự phát")
-    vt.add_argument("--speakers", metavar="GIỌNG", nargs="?", const="vi_VN-vivos-x_low",
-                    help="nghe thử từng người nói của một giọng nhiều người (mặc định vi_VN-vivos-x_low)")
-    vt.add_argument("--count", type=int, default=16, help="số người nói nghe thử (mặc định 16)")
     rpt = sub.add_parser("report")
     rpt.add_argument("id", type=int, nargs="?", help="chỉ xem video này; bỏ trống = 8 video gần nhất")
     cp = sub.add_parser("clean")
@@ -1985,10 +1957,7 @@ def main():
     elif args.cmd == "voicecheck":
         voice_check(not args.no_play)
     elif args.cmd == "voicetest":
-        if args.speakers:
-            speaker_test(args.speakers, args.text, not args.no_play, args.count)
-        else:
-            voice_test(args.text, not args.no_play)
+        voice_test(args.text, not args.no_play)
     elif args.cmd == "disk":
         total, used, free = shutil.disk_usage(C.ROOT)
         print(f"Ổ đĩa: còn trống {_gb(free)} / tổng {_gb(total)}\n")
