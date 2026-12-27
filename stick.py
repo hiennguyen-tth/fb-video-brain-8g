@@ -1845,7 +1845,7 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
                     if xy:
                         props.draw_prop(dr, pr["name"], xy[0], xy[1], s / 84 * 0.85, lt, (lt - sc["beats"][pr["beat"]]["lt0"]) / 0.3,
                                         **({"open_": pr["open"]} if pr["name"] == "fridge" else {}))
-            anchor, tops = None, {}
+            anchor, tops, labels = None, {}, []
             for state in st_:
                 if state is None:
                     continue
@@ -1877,10 +1877,17 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
                     head = pts["head"]
                     top = (head[0], head[1] - HEADR * s - 6)
                 if state.get("dy", 0.0) < 0.3 * s:  # đang chui ra khỏi hộp thì chưa hiện tên
-                    text_outline(dr, (cx, ground + 64), ch["name"], font(40 if n == 1 else 36), width=5)
+                    labels.append((cx, ch["name"], 40 if n == 1 else 36))
                 tops[ci] = top
                 if is_speaker:   # đuôi bóng thoại chạm đỉnh đầu (đầu giờ to hơn nên nhích điểm neo lên)
                     anchor = (head[0], head[1] - max(0.0, (hr * 0.8 if kind != "human" else HEADR * s) - 100))
+            # tên nhân vật: hai người đứng sát thì tên người sau hạ thấp xuống một hàng để không đè nhau
+            labels.sort()
+            last_x, row = -9999, 0
+            for lx, lname, lsz in labels:
+                row = row + 1 if lx - last_x < 12 * len(lname) + 150 and row < 1 else 0
+                text_outline(dr, (lx, ground + 64 + row * 46), lname, font(lsz), width=5)
+                last_x = lx
             # ---- đồ vật nhỏ ở phía trước nhân vật ----
             slot = {}
             for pr in shown:
