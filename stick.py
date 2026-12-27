@@ -405,13 +405,6 @@ def pose_at(seq, t, bpm):
 _bg_cache = {}
 
 
-def _trees(dr, xs, ground):
-    for x in xs:
-        dr.rectangle([x - 22, ground - 330, x + 22, ground + 20], fill=(120, 80, 45))
-        for dx, dy, r in ((0, -400, 150), (-95, -330, 110), (95, -330, 110)):
-            dr.ellipse([x + dx - r, ground + dy - r, x + dx + r, ground + dy + r], fill=(60, 165, 75))
-
-
 _bg_pick = {"seed": 0}
 
 
@@ -437,108 +430,23 @@ def is_painted(name):
 
 
 def background(name, ground=STORY_GROUND):
+    """Nền của cảnh: tranh AI trong backgrounds/ nếu có, không thì nền nhiều lớp vẽ bằng code (bgart.py), vẽ một lần rồi cache."""
     img = painted_bg(name)
     if img is not None:
         return img
-    if name in _bg_cache:
-        return _bg_cache[name]
-    rnd = random.Random(name)
-    if name == "winter":
-        img = gradient((196, 212, 230), (236, 243, 250))
-        dr = ImageDraw.Draw(img)
-        dr.rectangle([0, ground - 20, W, H], fill=(242, 246, 252))
-        dr.rectangle([0, ground + 150, W, H], fill=(224, 233, 246))
-        for x in (150, 940):  # cây trụi lá có tuyết đọng
-            dr.rectangle([x - 18, ground - 300, x + 18, ground + 10], fill=(110, 80, 60))
-            for ex, ey, wd in ((-130, -430, 14), (120, -440, 14), (-100, -320, 11), (105, -330, 11)):
-                dr.line([(x, ground - 260), (x + ex, ground + ey)], fill=(110, 80, 60), width=wd)
-                dr.ellipse([x + ex - 22, ground + ey - 12, x + ex + 22, ground + ey + 6], fill=(250, 252, 255))
-    elif name == "rain":
-        img = gradient((88, 98, 118), (150, 160, 176))
-        dr = ImageDraw.Draw(img)
-        for cx_, cy_ in ((200, 220), (620, 140), (900, 300)):
-            for dx, dy, r in ((0, 0, 110), (-100, 30, 85), (105, 30, 90)):
-                dr.ellipse([cx_ + dx - r, cy_ + dy - r * 0.6, cx_ + dx + r, cy_ + dy + r * 0.6], fill=(105, 112, 130))
-        dr.rectangle([0, ground - 20, W, H], fill=(80, 135, 95))
-        dr.rectangle([0, ground + 150, W, H], fill=(70, 120, 85))
-        dr.ellipse([300, ground + 40, 760, ground + 110], fill=(135, 160, 190))
-    elif name == "night":
-        img = gradient((12, 14, 48), (48, 35, 100))
-        dr = ImageDraw.Draw(img)
-        dr.ellipse([760, 220, 940, 400], fill=(250, 245, 215))
-        dr.ellipse([800, 200, 980, 380], fill=(36, 30, 80))
-        dr.rectangle([0, ground, W, H], fill=(28, 60, 42))
-    elif name == "beach":
-        img = gradient((120, 200, 240), (215, 240, 255))
-        dr = ImageDraw.Draw(img)
-        dr.ellipse([120, 260, 300, 440], fill=(255, 225, 90))
-        dr.rectangle([0, 1080, W, ground - 120], fill=(45, 150, 205))
-        for y in range(1110, ground - 130, 55):
-            for x in range(-40, W, 140):
-                dr.arc([x, y, x + 100, y + 30], 200, 340, fill=(190, 230, 250), width=5)
-        dr.rectangle([0, ground - 120, W, H], fill=(240, 220, 160))
-    elif name == "street":
-        img = gradient((160, 195, 230), (225, 238, 250))
-        dr = ImageDraw.Draw(img)
-        x = -30
-        while x < W:
-            bw, bh = rnd.randint(190, 300), rnd.randint(560, 1150)
-            col = rnd.choice([(150, 140, 160), (120, 130, 150), (170, 150, 140), (135, 150, 135)])
-            dr.rectangle([x, ground - 100 - bh, x + bw, ground - 100], fill=col)
-            for wy in range(ground - 100 - bh + 50, ground - 160, 95):
-                for wx in range(x + 30, x + bw - 50, 70):
-                    dr.rectangle([wx, wy, wx + 38, wy + 55], fill=rnd.choice([(255, 235, 150), (190, 215, 235)]))
-            x += bw + 10
-        dr.rectangle([0, ground - 100, W, H], fill=(85, 85, 95))
-        for dx in range(0, W, 220):
-            dr.rectangle([dx, ground + 190, dx + 120, ground + 206], fill=(240, 240, 240))
-    elif name == "indoor":
-        img = Image.new("RGB", (W, H), (245, 226, 200))
-        dr = ImageDraw.Draw(img)
-        dr.rectangle([0, ground - 80, W, H], fill=(185, 140, 100))
-        dr.rectangle([120, 330, 520, 780], fill=(120, 80, 50))
-        dr.rectangle([145, 355, 495, 755], fill=(150, 205, 240))
-        dr.line([320, 355, 320, 755], fill=(120, 80, 50), width=12)
-        dr.line([145, 555, 495, 555], fill=(120, 80, 50), width=12)
-        dr.rectangle([700, 400, 960, 640], fill=(110, 70, 50))
-        dr.rectangle([718, 418, 942, 622], fill=(235, 200, 120))
-        dr.ellipse([300, ground + 20, 780, ground + 140], fill=(200, 90, 90))
-    else:  # park
-        img = gradient((135, 206, 235), (205, 238, 252))
-        dr = ImageDraw.Draw(img)
-        dr.ellipse([780, 180, 960, 360], fill=(255, 225, 90))
-        _trees(dr, (150, 940), ground - 20)
-        dr.rectangle([0, ground - 20, W, H], fill=(110, 190, 100))
-        dr.rectangle([0, ground + 150, W, H], fill=(95, 175, 90))
-    _bg_cache[name] = img
-    return img
+    key = (name, ground)
+    if key not in _bg_cache:
+        import bgart
+        _bg_cache[key] = bgart.build(name, ground)
+    return _bg_cache[key]
 
 
 def animate_bg(name, dr, t, painted=False):
+    """Chuyển động nhẹ chồng lên nền: mây trôi, mưa, tuyết, sóng biển, sao nhấp nháy, đom đóm..."""
     if painted and name not in ("winter", "rain"):
         return  # nền tranh đã có sẵn mây, sao: chỉ thêm mưa và tuyết rơi
-    if name == "winter":  # tuyết rơi
-        for i in range(80):
-            x = (i * 97 + 30 * math.sin(t * 0.8 + i) * 2 + t * 12 * (1 + i % 3)) % W
-            y = (i * 53 + t * (70 + (i % 4) * 35)) % H
-            r = 5 + (i % 3) * 2
-            dr.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255))
-    elif name == "rain":  # mưa rơi
-        for i in range(110):
-            x = (i * 131) % W
-            y = (i * 71 + t * 1100) % H
-            dr.line([(x, y), (x - 14, y + 46)], fill=(190, 210, 236), width=3)
-    elif name == "night":
-        rnd = random.Random(3)
-        for i in range(55):
-            x, y = rnd.randint(20, W - 20), rnd.randint(40, 1100)
-            tw = 0.5 + 0.5 * math.sin(t * 2 + i)
-            dr.ellipse([x - 3, y - 3, x + 3, y + 3], fill=mix((40, 35, 90), (255, 255, 230), tw))
-    elif name in ("park", "beach", "street"):
-        for i, (cx, cy, sc) in enumerate(((200, 330, 1.0), (640, 230, 0.8), (880, 520, 1.2))):
-            x = (cx + t * (14 + 6 * i)) % (W + 400) - 200
-            for dx, dy, r in ((0, 0, 70 * sc), (-70 * sc, 20, 55 * sc), (75 * sc, 20, 60 * sc)):
-                dr.ellipse([x + dx - r, cy + dy - r * 0.7, x + dx + r, cy + dy + r * 0.7], fill=(255, 255, 255))
+    import bgart
+    bgart.animate(name, dr, t, STORY_GROUND)
 
 
 # ============================================================ động vật (mèo, chó)
