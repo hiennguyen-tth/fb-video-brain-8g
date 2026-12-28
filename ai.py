@@ -35,7 +35,7 @@ def fit(text, budget):
 def _speech_budget(extra=2600):
     """Ngân sách token cho phần lời thoại trong 1 lời nhắc: bộ nhớ ngữ cảnh trừ hướng dẫn, mô tả hình và chỗ cho câu trả lời."""
     return max(400, C.NUM_CTX - extra)
-_STRUCTURED_OK = True  # tự tắt nếu bản Ollama không hỗ trợ structured output
+_STRUCTURED_OK = C.STRUCTURED_OUTPUT  # tự tắt nếu bản Ollama không hỗ trợ structured output
 
 
 class StructuredUnavailable(Exception):
