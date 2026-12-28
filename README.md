@@ -33,7 +33,7 @@ python main.py approve 3           # đăng video số 3   (--at next: hẹn khu
 python main.py retry 3             # chạy tiếp video bị lỗi (--fresh: làm lại từ đầu)
 python main.py reject 3            # bỏ video số 3
 
-python main.py stickauto           # MỘT LỆNH: chọn truyện hài viết sẵn, dựng video, đăng luôn
+python main.py stickauto           # MỘT LỆNH: dựng tập kế tiếp, xếp vào lịch POST_SLOTS (đăng ngay: --at now)
 python main.py stickauto --count 3 # 3 video, xếp vào các khung giờ
 python main.py stickauto --every 8 # cứ 8 giờ làm và đăng 1 video
 python main.py stickauto --no-post # chỉ tạo bản nháp để duyệt
@@ -116,7 +116,7 @@ Video hoạt hình tự làm được đăng lên cả Page Facebook và kênh Y
 
 ## Bộ truyện dài tập "Que Tếu – Mùa 1: Khu phố vui nhộn" (mặc định)
 
-60 tập, đăng theo thứ tự (file `series.py`), 6 mạch truyện mỗi mạch 10 tập: Hàng xóm mới · Trường học vui nhộn · Bếp nhà Tếu · Biệt đội thú cưng · Mùa đông đến · Chờ Noel và cuối năm. Mỗi video có nhãn **TẬP n** ở góc, caption ghi "Tập n/60" và tên mạch truyện. Làm hết 60 tập thì tự chuyển sang truyện lẻ viết sẵn.
+180 tập, 5 mùa, đăng theo thứ tự (Mùa 1-2: `series.py`, Mùa 3-5: `season3.py`…`season5.py`). Mùa 1 gồm 6 mạch truyện mỗi mạch 10 tập: Hàng xóm mới · Trường học vui nhộn · Bếp nhà Tếu · Biệt đội thú cưng · Mùa đông đến · Chờ Noel và cuối năm. Mỗi video có nhãn **TẬP n** ở góc, caption ghi "Tập n/180" và tên mạch truyện. Làm hết 180 tập thì tự chuyển sang truyện lẻ viết sẵn.
 
 **Lịch 30 ngày, 3 bài mỗi ngày (2 tập truyện + 1 đại chiến vũ đạo):**
 

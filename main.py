@@ -18,7 +18,7 @@
   python main.py recaption 3                  # viết lại caption cho các Page phụ
   python main.py pages                        # xem danh sách Page đang cấu hình
   python main.py report                       # video chính và các clip đã lên Page nào, lỗi gì
-  python main.py stickauto                    # MỘT LỆNH: dựng tập kế tiếp của bộ truyện Que Tếu, đăng luôn
+  python main.py stickauto                    # MỘT LỆNH: dựng tập kế tiếp của bộ truyện Que Tếu, xếp vào lịch đăng (đăng ngay: --at now)
   python main.py stickauto --kind mix --count 21   # làm sẵn 1 tuần: 14 tập truyện + 7 đại chiến, hẹn giờ 3 bài/ngày
   python main.py series                       # xem tiến độ bộ truyện (--next N để làm lại từ tập N)
   python main.py aibg                         # AI vẽ nền tranh cho phim (chạy một lần, khoảng 20 đến 30 phút)
@@ -492,6 +492,11 @@ def register_stick(res, post, label, publish=None, when=None):
     print_draft(jid)
     if publish is None:
         publish = C.AUTO_PUBLISH
+        if publish and when is None:  # AUTO_PUBLISH cũng xếp vào lịch như các video khác
+            when = next_free_slot(15)
+            if when is None:
+                print("⏳ Lịch đăng đã kín, video để ở bản nháp.")
+                publish = False
     if publish:
         try:
             publish_job(jid, when)
@@ -594,7 +599,9 @@ def stick_auto_once(args, n):
         store.set_meta("stick_counter", c + 1)
         kind = "battle" if c % 3 == 2 else "story"
     when = None
-    at = args.at or ("now" if args.count == 1 and not args.every else "next")
+    at = args.at or "next"  # luôn xếp vào khung giờ POST_SLOTS; muốn đăng ngay phải ghi rõ --at now
+    if args.no_post:
+        at = "now"  # chỉ làm bản nháp: không cần giữ chỗ trong lịch
     if at == "next":
         when = next_free_slot(15)
         if when is None:
@@ -696,7 +703,9 @@ def cmd_stickauto(args):
     n = 0
     print(f"🎙  Giọng kể: {recap.voice_label()}  (video đã dựng từ trước vẫn giữ giọng cũ, muốn đổi phải dựng lại)")
     print(f"🤖 Chế độ tự động: {args.count} video mỗi lượt"
-          + (f", lặp lại mỗi {args.every:g} giờ" if args.every else "") + (", CHỈ TẠO BẢN NHÁP (không đăng)" if args.no_post else ", ĐĂNG LUÔN"))
+          + (f", lặp lại mỗi {args.every:g} giờ" if args.every else "") + (", CHỈ TẠO BẢN NHÁP (không đăng)" if args.no_post else
+             ", ĐĂNG NGAY" if args.at == "now" else f", HẸN GIỜ {args.at}" if args.at and args.at != "next" else
+             ", XẾP LỊCH vào khung giờ " + (", ".join(C.POST_SLOTS) or f"cách nhau {C.CLIP_SPACING_HOURS:g} giờ (nên đặt POST_SLOTS=11:30,17:30,20:30 trong .env)")))
     try:
         while True:
             for _ in range(args.count):
@@ -1826,7 +1835,7 @@ def main():
     sa.add_argument("--topic", help="chủ đề cố định (AI viết theo chủ đề này); bỏ trống thì dùng nguồn truyện ở trên")
     sa.add_argument("--count", type=int, default=1, help="số video mỗi lượt")
     sa.add_argument("--at", help='"now" đăng ngay, "next" hẹn khung giờ kế tiếp, hoặc "YYYY-MM-DD HH:MM". '
-                                 "Mặc định: 1 video thì đăng ngay, nhiều video thì xếp vào các khung giờ")
+                                 "Mặc định: next, xếp vào khung giờ POST_SLOTS")
     sa.add_argument("--every", type=float, help="lặp lại mỗi N giờ (bấm Ctrl+C để dừng)")
     sa.add_argument("--scenes", type=int, default=5)
     sa.add_argument("--seconds", type=int, default=30, help="độ dài video nhảy")
