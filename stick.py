@@ -1717,6 +1717,7 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
     link_story(scenes)
     if voice:
         print(f"   🎙  Giọng kể: {recap.voice_label()}")
+        (out_dir / "voice.txt").write_text(recap.voice_label() + "\n", encoding="utf-8")  # ghi lại giọng đã dùng để khỏi phải đoán
     # ---- đồng hồ chung: giọng từng vế câu quyết định hình đổi lúc nào ----
     for i, sc in enumerate(scenes):
         t = LEAD

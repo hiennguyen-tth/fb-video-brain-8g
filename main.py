@@ -694,6 +694,7 @@ def _stick_auto_body(args, n, kind, when, publish, d):
 def cmd_stickauto(args):
     """Một lệnh: tự nghĩ chủ đề, tự viết truyện, dựng video người que, đăng luôn. --every N để chạy lặp mỗi N giờ."""
     n = 0
+    print(f"🎙  Giọng kể: {recap.voice_label()}  (video đã dựng từ trước vẫn giữ giọng cũ, muốn đổi phải dựng lại)")
     print(f"🤖 Chế độ tự động: {args.count} video mỗi lượt"
           + (f", lặp lại mỗi {args.every:g} giờ" if args.every else "") + (", CHỈ TẠO BẢN NHÁP (không đăng)" if args.no_post else ", ĐĂNG LUÔN"))
     try:
