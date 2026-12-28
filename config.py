@@ -76,6 +76,7 @@ WHISPER_MODEL = _get("WHISPER_MODEL", "mlx-community/whisper-large-v3-turbo")
 WHISPER_LANG = _get("WHISPER_LANG", "") or None
 
 # ----- Giới hạn khi gọi AI (tránh treo cả đêm) -----
+STRUCTURED_OUTPUT = _bool("STRUCTURED_OUTPUT", "true")     # false = không ép schema JSON của Ollama (dùng khi Ollama bị treo), chuyển sang JSON bằng prompt
 LLM_TIMEOUT = _float("LLM_TIMEOUT", "300")            # giây chờ tối đa cho 1 câu trả lời; quá thì thử lại
 LLM_MAX_TOKENS = _int("LLM_MAX_TOKENS", "1500")       # độ dài tối đa 1 câu trả lời; model không được viết lan man vô tận
 HIGHLIGHT_BUDGET_MINUTES = _float("HIGHLIGHT_BUDGET_MINUTES", "15")  # tổng thời gian tối đa cho bước dò highlight
