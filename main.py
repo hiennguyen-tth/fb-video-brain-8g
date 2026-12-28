@@ -820,7 +820,10 @@ def cmd_ytlong(args):
         title = f"Tổng hợp {n} tập truyện hài {C.STICK_SERIES} | Hoạt hình vui nhất"
         desc = (f"{n} truyện hài ngắn của kênh {C.STICK_SERIES}. Bạn thích tập nào nhất? Bình luận cho mình biết nhé!\n\n"
                 + "\n".join(marks))
-        tags = [h.strip() for h in re.split(r"[,\s]+", str(C.STICK_HASHTAGS)) if h.strip()]
+        links = ai.link_lines({}, None)  # link Shopee và các dòng LINK trong brand.md, như mọi video khác
+        if links:
+            desc += "\n\n" + "\n".join(links)
+        tags = ai.merged_hashtags({"hashtags": [h.strip() for h in re.split(r"[,\s]+", str(C.STICK_HASHTAGS)) if h.strip()]}, None)
         when = parse_when(args.at) if args.at else None
         print(f"📺 Tải lên YouTube video thường ({t / 60:.1f} phút)")
         vid, body = yt.upload(out, title, yt.clean_description(desc, tags).replace(" #Shorts", ""),
