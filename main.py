@@ -850,7 +850,7 @@ def cmd_series(args):
     if args.next:
         store.set_meta("series_next", max(1, min(tot + 1, args.next)))
     n = int(store.get_meta("series_next") or 1)
-    print(f"📺 {C.STICK_SERIES} {series.SEASON}: {tot} tập")
+    print(f"📺 {C.STICK_SERIES} {series.SEASON} + {series.SEASONS[-1][1]}: {tot} tập")
     for start, name in series.ARCS:
         end = next((s - 1 for s, _ in series.ARCS if s > start), tot)
         mark = "✅" if n > end else ("▶️ " if start <= n <= end else "  ")

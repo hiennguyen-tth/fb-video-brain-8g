@@ -2193,5 +2193,5 @@ def series_story(n):
     ep = series.EPISODES[n - 1]
     st = parse_script(gags.script_text(ep))
     st.update({"hook_text": ep["hook"], "caption": ep["caption"], "hashtags": list(ep["tags"]), "library_id": ep["id"],
-               "episode": n, "episodes": len(series.EPISODES), "arc": series.arc_of(n), "season": series.SEASON})
+               "episode": n, "episodes": len(series.EPISODES), "arc": series.arc_of(n), "season": series.season_of(n)})
     return align_story(st)
