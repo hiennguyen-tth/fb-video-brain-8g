@@ -1977,63 +1977,104 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
 
 
 # ============================================================ AI viết kịch bản và caption
+# Dàn nhân vật và đồ vật mà chương trình VẼ ĐƯỢC. AI chỉ được dùng những thứ này thì hình mới khớp lời kể.
+_CAST_DESC = """- Tí Tếu: cậu bé áo xanh, hậu đậu, hay bày trò
+- Mít Ướt: cô bé áo đỏ, hay khóc nhè, tốt bụng
+- Gấu Trúc Bông: hiền, ham ăn, hay ngủ gật
+- Mèo Mướp: lười, thích nằm
+- Cún Vàng: hiếu động, thích chạy nhảy
+- Thỏ Bông: thông minh, thích làm thám tử
+- Heo Mập: đầu bếp của xóm
+- Hổ Con Ham Ăn: to khỏe mà nhát gan
+- Cáo Láu Cá: tinh ranh nhưng muốn có bạn
+- Chuột Nhắt Tí: nhỏ xíu, mê pho mát
+- Bé Na, Ông Nội, Cô Giáo Hoa, Bác Bảo Vệ"""
+_PROP_DESC = ("hộp quà, thùng, ô, xe buýt, đồng hồ, tủ lạnh, giường, cửa sổ, điện thoại, tô mì, cà rốt, tờ giấy, cúp, quả tạ, "
+              "quả táo, ly nước, kẹo, trứng, quả chanh, quả bóng, bản đồ, lá thư, chìa khóa, đèn lồng, diều, lều, thuyền, lửa trại")
+
 SYNOPSIS_PROMPT = """Chủ đề: {topic}
 
-Viết CỐT TRUYỆN cực ngắn cho một truyện hoạt hình người que vui (tổng dưới 90 chữ), đúng 5 dòng:
-1. Mở đầu: nhân vật là ai, đang muốn gì.
-2. Rắc rối: chuyện gì xảy ra cản trở họ.
-3. Cao trào: nhân vật làm gì để giải quyết (có thể hài hước).
-4. Kết: cái kết bất ngờ hoặc một bài học nhỏ.
-5. Câu mở đầu giật gân: MỘT câu hỏi hoặc lời tuyên bố gây tò mò, tối đa 8 chữ, sẽ hiện thật to ở đầu video (ví dụ "Con mèo này làm gì thế?").
-Chỉ 1 đến 3 nhân vật, CHỌN trong dàn nhân vật cố định của kênh: Tí Tếu (chàng xanh hay hậu đậu), Mít Ướt (bạn đỏ hay khóc nhè), Gấu Trúc Bông, Mèo Mướp, Cún Vàng, Thỏ Bông. TUYỆT ĐỐI không đặt tên chung chung như "người que" hay "robot que".
+Viết CỐT TRUYỆN cực ngắn cho một phim hoạt hình hài 30 giây (tổng dưới 90 chữ), đúng 5 dòng:
+1. Mở đầu: một việc bất ngờ xảy ra NGAY với nhân vật.
+2. Rắc rối: nhân vật cố xử lý nhưng làm hỏng thêm.
+3. Leo thang: mọi chuyện rối và buồn cười hơn nữa.
+4. Cú lật: sự thật khác hẳn điều người xem tưởng, kết vui và hợp lý.
+5. Câu mở đầu giật gân: MỘT câu hỏi gây tò mò, tối đa 8 chữ, hiện thật to ở đầu video (ví dụ "Ai trốn trong thùng vậy?").
+
+Chọn 2 hoặc 3 nhân vật trong danh sách này, không tạo nhân vật khác:
+{cast}
+
+Câu chuyện chỉ xoay quanh MỘT đồ vật, nên chọn trong: {props}.
+Chuyện đời thường, trẻ em xem được, không bạo lực, không dạy đời.
 Chỉ viết 5 dòng, không giải thích."""
 
-STORY_PROMPT = """Bạn là biên kịch phim hoạt hình người que ngắn, vui, cho Facebook Reels, viết bằng tiếng Việt.
+STORY_PROMPT = """Bạn là biên kịch phim hoạt hình hài 30 giây cho Facebook Reels, viết tiếng Việt tự nhiên như người Việt nói chuyện.
 Chủ đề: {topic}
 
-CỐT TRUYỆN (phải bám sát, không đổi nhân vật):
+CỐT TRUYỆN (bám sát, giữ nguyên nhân vật):
 {synopsis}
 
-Viết kịch bản đúng {n} cảnh, mỗi cảnh MỘT dòng, các phần cách nhau bằng dấu | :
-lời kể | nền | Tên:hành động, Tên:hành động | Tên: câu thoại ngắn
+Viết đúng {n} cảnh, mỗi cảnh MỘT dòng, 4 phần cách nhau bằng dấu | :
+lời kể | nền | Tên:hành động, Tên:hành động | Tên: câu thoại
 
 Nhiệm vụ từng cảnh:
 {beats}
 
 Quy tắc:
-- Dòng đầu tiên: # tiêu đề: <tiêu đề hấp dẫn>
-- lời kể: MỘT câu ngắn 8-16 chữ, giọng kể vui, vào chuyện ngay. Cảnh 1 phải bắt đầu bằng một sự việc bất ngờ hoặc câu hỏi gây tò mò, KHÔNG giới thiệu dài dòng. Lời kể PHẢI nói rõ nhân vật đang LÀM GÌ trong cảnh (chạy, khóc, cười, ngã, nghĩ, chỉ tay, ngạc nhiên...) vì hình vẽ sẽ diễn đúng theo lời kể.
-- Các cảnh nối tiếp nhau liền mạch, dùng lại ĐÚNG tên nhân vật ở mọi cảnh. Chỉ dùng tên trong dàn nhân vật: Tí Tếu, Mít Ướt, Gấu Trúc Bông, Mèo Mướp, Cún Vàng, Thỏ Bông.
-- nền: một trong {bgs}
-- hành động: một trong {acts}
-- câu thoại có thể bỏ trống, tối đa 8 chữ.
-- Không viết gì ngoài định dạng trên.
+- Dòng đầu tiên: # tiêu đề: <dưới 60 ký tự, gây tò mò, không lộ cái kết>
+- Lời kể: MỘT câu 8 đến 16 chữ, nói rõ nhân vật nào đang LÀM GÌ với đồ vật nào. Hình được vẽ theo đúng câu này, nên chỉ kể điều nhìn thấy được.
+- Hành động phải khớp lời kể: kể "khóc" thì ghi cry, kể "ngã" thì ghi fall. Các cảnh dùng hành động khác nhau.
+- Mỗi cảnh 1 đến 3 nhân vật, chỉ gồm người có mặt trong cảnh. Viết đúng tên: {names}
+- Nền, chọn một: {bgs}. Chỉ đổi nền khi nhân vật thật sự đi nơi khác.
+- Hành động, chọn trong: {acts}
+- Câu thoại tối đa 8 chữ, chỉ 1 hoặc 2 cảnh có thoại, cảnh khác bỏ trống phần này.
+- Không viết gì ngoài các dòng kịch bản.
 
-Ví dụ:
-# tiêu đề: Mèo Mun đòi lại cá
-Mèo Mun ngửi thấy mùi cá thơm từ nhà bếp. | indoor | Mèo Mun:think
-Chó Bông ăn trộm miếng cá và bỏ chạy. | indoor | Mèo Mun:surprise, Chó Bông:run | Mèo Mun: Cá của tôi!"""
+VÍ DỤ về định dạng và nhịp truyện (KHÔNG chép lại nội dung này):
+{example}"""
 
-_BEATS = ["Mở đầu: giới thiệu nhân vật và điều họ muốn", "Rắc rối xuất hiện cản trở nhân vật",
-          "Nhân vật thử một cách giải quyết", "Tình huống trở nên hài hước hoặc căng thẳng hơn",
-          "Cao trào: khoảnh khắc quyết định", "Kết bất ngờ, thú vị hoặc một bài học nhỏ"]
+_BEATS = ["Sự việc bất ngờ xảy ra ngay, không giới thiệu dài dòng", "Rắc rối: nhân vật cố xử lý nhưng hỏng việc",
+          "Leo thang: rối hơn và buồn cười hơn", "Tưởng xong rồi mà chưa, căng thẳng nhất",
+          "Cú lật: sự thật bất ngờ lộ ra", "Kết vui, chốt bằng một hành động buồn cười"]
+
+
+def _example_script():
+    """Một tập viết sẵn lấy ngẫu nhiên làm mẫu, để model nhỏ bắt chước nhịp truyện mà không lặp mãi một mẫu."""
+    import series
+    ep = random.choice(series.EPISODES)
+    return "\n".join(x for x in gags.script_text(ep).splitlines() if x.strip())
+
+
+def _short_names(line):
+    """Trong LỜI KỂ dùng tên gọi ngắn: 'Cáo Láu Cá' chứa chữ 'cá' nên sẽ bị vẽ thêm con cá, 'Cún Vàng' ra đồng xu."""
+    nar, sep, rest = line.partition("|")
+    if not line.lstrip().startswith("#"):
+        for k, short in gags.NARR_SHORT.items():
+            nar = nar.replace(gags.CAST[k], short)
+    return nar + sep + rest
 
 
 def llm_story(topic, n_scenes=6):
     """Viết truyện hai bước cho model nhỏ khỏi lan man: (1) cốt truyện 4 ý, (2) triển khai thành từng cảnh bám cốt truyện.
     Sau đó tự khớp hình với lời kể và kiểm tra chất lượng; chưa đạt thì báo lỗi để thử lại."""
     import ai
-    syn = ai._chat([{"role": "user", "content": SYNOPSIS_PROMPT.format(topic=topic)}], temperature=0.9, max_tokens=350)
+    syn = ai._chat([{"role": "user", "content": SYNOPSIS_PROMPT.format(
+        topic=topic, cast=_CAST_DESC, props=_PROP_DESC)}], temperature=0.9, max_tokens=350)
     syn = "\n".join(x.strip() for x in syn.splitlines() if x.strip())[:800]
     beats = "\n".join(f"- Cảnh {k + 1}: {_BEATS[int(k * (len(_BEATS) - 1) / max(1, n_scenes - 1) + 0.5)]}" for k in range(n_scenes))
     raw = ai._chat([{"role": "user", "content": STORY_PROMPT.format(
-        topic=topic, synopsis=syn, n=n_scenes, beats=beats, bgs=", ".join(BACKGROUNDS), acts=", ".join(ACTIONS))}],
+        topic=topic, synopsis=syn, n=n_scenes, beats=beats, bgs=", ".join(BACKGROUNDS), acts=", ".join(ACTIONS),
+        names=", ".join(gags.CAST.values()), example=_example_script())}],
         temperature=0.7, max_tokens=1800)
     keep = [ln for ln in raw.splitlines() if ln.strip().startswith("#") or ln.count("|") >= 1]
-    st = parse_script("\n".join(keep))
+    st = parse_script("\n".join(_short_names(ln) for ln in keep))
     st["from_llm"] = True
     st = align_story(st)
     problems = story_problems(st, n_scenes)
+    cast = {v.lower() for v in gags.CAST.values()}
+    strange = sorted({c["name"] for sc in st["scenes"] for c in sc["characters"]} - {c["name"] for sc in st["scenes"] for c in sc["characters"] if c["name"].lower() in cast})
+    if strange:
+        problems.append("có nhân vật lạ: " + ", ".join(strange))
     if problems:
         raise RuntimeError("Truyện AI viết chưa đạt: " + "; ".join(problems))
     st["synopsis"] = syn
