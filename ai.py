@@ -310,6 +310,12 @@ def _chat(messages, fmt=None, temperature=0.3, retries=3, max_tokens=None, model
             r = client.chat(**kwargs)
             return r.message.content.strip()
         except httpx.TimeoutException:
+            if fmt is not None:
+                # Ollama bản MLX mới hay treo ở bước structured output (xử lý xong lời nhắc rồi đứng im).
+                # Bỏ ép schema, chuyển sang JSON bằng prompt thay vì chờ thêm.
+                unload_llm()
+                time.sleep(3)
+                raise StructuredUnavailable("structured output bị treo (timeout)") from None
             if attempt >= min(retries, 2):
                 raise RuntimeError(
                     f"Ollama không trả lời sau {C.LLM_TIMEOUT:.0f} giây (model bị treo hoặc máy thiếu RAM). "
