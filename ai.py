@@ -1031,14 +1031,14 @@ def brand_hashtags(page_key=None):
 
 
 def merged_hashtags(draft, page_key=None):
-    """Hashtag của bài + hashtag cố định của Page, không trùng (không phân biệt hoa thường)."""
+    """Hashtag của bài + hashtag cố định của Page + hashtag phổ biến (VIRAL_TAGS), không trùng, tối đa MAX_HASHTAGS."""
     seen, out = set(), []
-    for t in list(draft.get("hashtags", [])) + brand_hashtags(page_key):
+    for t in list(draft.get("hashtags", [])) + brand_hashtags(page_key) + list(C.VIRAL_TAGS):
         t = t if t.startswith("#") else f"#{t}"
         if t.lower() not in seen:
             seen.add(t.lower())
             out.append(t)
-    return out
+    return out[:max(1, C.MAX_HASHTAGS)]
 
 
 def compose_caption(draft, page_key=None):

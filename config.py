@@ -76,6 +76,9 @@ WHISPER_MODEL = _get("WHISPER_MODEL", "mlx-community/whisper-large-v3-turbo")
 WHISPER_LANG = _get("WHISPER_LANG", "") or None
 
 # ----- Giới hạn khi gọi AI (tránh treo cả đêm) -----
+# Hashtag phổ biến gắn thêm vào mọi bài (ngăn cách bằng dấu phẩy). Hãy cập nhật theo thứ đang hot: vào Reels, gõ chủ đề vào ô tìm kiếm rồi xem hashtag nào đang có nhiều video.
+VIRAL_TAGS = [t.strip() for t in (_get("VIRAL_TAGS") or "#xuhuong,#reels,#hoathinh,#haihuoc,#giaitri,#viral").split(",") if t.strip()]
+MAX_HASHTAGS = _int("MAX_HASHTAGS", "10")  # tổng số hashtag tối đa mỗi bài (hashtag của tập + của Page đi trước, hashtag phổ biến lấp chỗ còn lại)
 STRUCTURED_OUTPUT = _bool("STRUCTURED_OUTPUT", "true")     # false = không ép schema JSON của Ollama (dùng khi Ollama bị treo), chuyển sang JSON bằng prompt
 LLM_TIMEOUT = _float("LLM_TIMEOUT", "300")            # giây chờ tối đa cho 1 câu trả lời; quá thì thử lại
 LLM_MAX_TOKENS = _int("LLM_MAX_TOKENS", "1500")       # độ dài tối đa 1 câu trả lời; model không được viết lan man vô tận
