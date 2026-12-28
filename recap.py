@@ -256,11 +256,9 @@ def tts(text, out_wav, engine=None, voice=None, speaker=None):
         _tts_vieneu(text, out_wav, voice)
         _tts_fail = 0
     except ImportError as e:
-        if shutil.which("say"):
-            print(f"   ⚠️  {e}. Tạm dùng giọng macOS.")
-            C.TTS_ENGINE = "say"
-            return _tts_say(text, out_wav, voice)
-        raise RuntimeError(str(e))
+        # Không âm thầm đổi sang giọng macOS: video sẽ mang giọng cũ mà không ai biết. Dừng lại và báo rõ.
+        raise RuntimeError(f"Chưa cài VieNeu-TTS ({e}). Chạy: pip install -r requirements.txt  "
+                           "(hoặc đặt TTS_ENGINE=say trong .env nếu cố ý dùng giọng macOS)") from e
     except Exception as e:
         if not _engine["ok"]:  # chưa đọc được câu nào: lỗi cài đặt hoặc tải mô hình, dừng ngay cho bạn biết
             raise RuntimeError(f"VieNeu-TTS không chạy được: {e}\n"

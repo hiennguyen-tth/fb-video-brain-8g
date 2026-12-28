@@ -17,11 +17,12 @@ SEASON = "Mùa 1: Khu phố vui nhộn"
 ARCS = [(1, "Hàng xóm mới"), (11, "Trường học vui nhộn"), (21, "Bếp nhà Tếu"), (31, "Biệt đội thú cưng"),
         (41, "Mùa đông đến"), (51, "Chờ Noel và cuối năm")]
 EPISODES = []
+_CUR = {"season": 3, "start": 91}  # mùa đang nạp từ season3.py, season4.py... (xem cuối file)
 
 
 def E(title, hook, caption, tags, *lines):
     n = len(EPISODES) + 1
-    sn, en = (1, n) if n <= 60 else (2, n - 60)
+    sn, en = (1, n) if n <= 60 else (2, n - 60) if n <= 90 else (_CUR["season"], n - _CUR["start"] + 1)
     EPISODES.append({"id": f"s{sn}e{en:02d}", "episode": n, "title": title, "hook": hook, "caption": caption,
                      "tags": list(tags), "lines": list(lines)})
 
@@ -781,3 +782,25 @@ E("Bưu kiện lạ gửi cho Tí Tếu: người gửi là ai?", "Bưu kiện l
   "Cả nhóm xúm lại, {RABBIT} soi kính lúp: nét chữ này quen quen! | street | {RABBIT}:think, {A}:surprise",
   "Gói quà bỗng kêu tích tắc, rung lên bần bật. | street | {A}:fall, {B}:cry",
   "{A} run run mở nắp: bên trong có một tấm bản đồ. Hẹn Mùa 3! | street | {A}:wave, {RABBIT}:wave")
+
+
+# ============================== MÙA 3, 4, 5 (mỗi mùa một file seasonN.py) ==============================
+# Mỗi file có NAME (tên mùa), ARCS = [(số tập trong mùa bắt đầu từ 1, tên mạch), ...] và build(E) gọi E(...) như trên.
+# Chạy lần lượt theo thứ tự mùa, số tập nối tiếp từ tập 91. File chưa có thì bỏ qua.
+def _load_seasons():
+    import importlib
+    for sn in (3, 4, 5):
+        try:
+            mod = importlib.import_module(f"season{sn}")
+        except ModuleNotFoundError as e:
+            if e.name != f"season{sn}":
+                raise
+            continue
+        start = len(EPISODES) + 1
+        _CUR.update(season=sn, start=start)
+        SEASONS.append((start, mod.NAME))
+        ARCS.extend((start + a - 1, name) for a, name in mod.ARCS)
+        mod.build(E)
+
+
+_load_seasons()

@@ -694,6 +694,7 @@ def _stick_auto_body(args, n, kind, when, publish, d):
 def cmd_stickauto(args):
     """Một lệnh: tự nghĩ chủ đề, tự viết truyện, dựng video người que, đăng luôn. --every N để chạy lặp mỗi N giờ."""
     n = 0
+    print(f"🎙  Giọng kể: {recap.voice_label()}  (video đã dựng từ trước vẫn giữ giọng cũ, muốn đổi phải dựng lại)")
     print(f"🤖 Chế độ tự động: {args.count} video mỗi lượt"
           + (f", lặp lại mỗi {args.every:g} giờ" if args.every else "") + (", CHỈ TẠO BẢN NHÁP (không đăng)" if args.no_post else ", ĐĂNG LUÔN"))
     try:
@@ -819,7 +820,10 @@ def cmd_ytlong(args):
         title = f"Tổng hợp {n} tập truyện hài {C.STICK_SERIES} | Hoạt hình vui nhất"
         desc = (f"{n} truyện hài ngắn của kênh {C.STICK_SERIES}. Bạn thích tập nào nhất? Bình luận cho mình biết nhé!\n\n"
                 + "\n".join(marks))
-        tags = [h.strip() for h in re.split(r"[,\s]+", str(C.STICK_HASHTAGS)) if h.strip()]
+        links = ai.link_lines({}, None)  # link Shopee và các dòng LINK trong brand.md, như mọi video khác
+        if links:
+            desc += "\n\n" + "\n".join(links)
+        tags = ai.merged_hashtags({"hashtags": [h.strip() for h in re.split(r"[,\s]+", str(C.STICK_HASHTAGS)) if h.strip()]}, None)
         when = parse_when(args.at) if args.at else None
         print(f"📺 Tải lên YouTube video thường ({t / 60:.1f} phút)")
         vid, body = yt.upload(out, title, yt.clean_description(desc, tags).replace(" #Shorts", ""),
@@ -850,7 +854,7 @@ def cmd_series(args):
     if args.next:
         store.set_meta("series_next", max(1, min(tot + 1, args.next)))
     n = int(store.get_meta("series_next") or 1)
-    print(f"📺 {C.STICK_SERIES} {series.SEASON} + {series.SEASONS[-1][1]}: {tot} tập")
+    print(f"📺 {C.STICK_SERIES} {len(series.SEASONS)} mùa: {tot} tập (" + "; ".join(n for _, n in series.SEASONS) + ")")
     for start, name in series.ARCS:
         end = next((s - 1 for s, _ in series.ARCS if s > start), tot)
         mark = "✅" if n > end else ("▶️ " if start <= n <= end else "  ")
