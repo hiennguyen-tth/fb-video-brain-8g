@@ -21,7 +21,8 @@ EPISODES = []
 
 def E(title, hook, caption, tags, *lines):
     n = len(EPISODES) + 1
-    EPISODES.append({"id": f"s1e{n:02d}", "episode": n, "title": title, "hook": hook, "caption": caption,
+    sn, en = (1, n) if n <= 60 else (2, n - 60)
+    EPISODES.append({"id": f"s{sn}e{en:02d}", "episode": n, "title": title, "hook": hook, "caption": caption,
                      "tags": list(tags), "lines": list(lines)})
 
 
@@ -520,3 +521,263 @@ E("Hẹn gặp Mùa 2: cái thùng bí ẩn lại xuất hiện", "Cái thùng b
   "Từ xe, một cái thùng khổng lồ lăn xuống và tự rung lắc bần bật! | street | {A}:surprise, {B}:cry",
   "{PANDA} thì thầm: ơ, thùng này còn to hơn thùng của mình! | street | {PANDA}:talk, {A}:point, {B}:cry",
   "Nắp thùng hé mở, một đôi mắt to lấp lánh nhìn ra. Hẹn Mùa 2! | street | {A}:wave, {B}:wave, {PANDA}:wave")
+
+
+# ============================== MÙA 2 (tập 61 trở đi) ==============================
+# Ba mạch mới, tập nào cũng có hook, rắc rối nhỏ, leo thang, twist và cú treo dẫn sang tập sau.
+#  7. Hổ Con chuyển đến  – trong cái thùng bí ẩn là Hổ Con đói meo; cả xóm giúp bạn mới hòa nhập; kết bằng tiếng gõ cửa lúc nửa đêm.
+#  8. Tết đến rồi        – dọn nhà, chợ hoa, bánh chưng, lì xì, múa lân, giao thừa; kết bằng bức thư lạ.
+#  9. Xuân rộn ràng      – thả diều, hội chợ xuân, picnic, mưa xuân, vẽ tranh; kết bằng bưu kiện của Ông Nội.
+ARCS += [(61, "Hổ Con chuyển đến"), (71, "Tết đến rồi"), (81, "Xuân rộn ràng")]
+SEASONS = [(1, "Mùa 1: Khu phố vui nhộn"), (61, "Mùa 2: Hổ Con và mùa Tết")]
+
+
+def season_of(n):
+    return [name for start, name in SEASONS if start <= n][-1]
+
+
+# ---------------------------- Mạch 7: Hổ Con chuyển đến ----------------------------
+E("Mở cái thùng bí ẩn: bên trong là ai vậy?", "Trong thùng bí ẩn là ai?",
+  "Cái thùng bí ẩn cuối Mùa 1 cuối cùng cũng mở ra, và đây là hàng xóm mới ai cũng bất ngờ. Bạn đoán đúng chưa? Bình luận nhé!",
+  ["#mua2", "#hocon"],
+  "Cả nhóm nín thở vây quanh cái thùng đang rung lắc bần bật. | street | {A}:surprise, {B}:cry, {PANDA}:surprise",
+  "{A} lấy hết can đảm, từ từ kéo nắp thùng lên. | street | {A}:point, {B}:cry",
+  "Nắp bật tung, một chú hổ con nhảy phốc ra, bụng kêu ọc ạch! | street | {TIGER}:jump, {A}:fall, {B}:cry",
+  "{TIGER} nhìn quanh, rồi hỏi nhỏ xíu: nhà ai có gì ăn không? | street | {TIGER}:talk, {PANDA}:laugh | {TIGER}: Cho mình xin chút gì ăn với...",
+  "{PANDA} lập tức rủ về nhà, vì ai đói bụng cũng là bạn! | street | {PANDA}:wave, {TIGER}:jump, {A}:laugh")
+E("Hổ Con ăn sạch tủ lạnh nhà Tếu trong một phút", "Tủ lạnh trống trơn sau một phút!",
+  "Hổ Con ăn khỏe đến mức cái tủ lạnh trống trơn chỉ sau một phút. Nhà bạn ai ăn khỏe nhất? Tag người đó nhé!",
+  ["#mua2", "#hocon"],
+  "{A} mời {TIGER} vào nhà, tự hào khoe tủ lạnh đầy ắp. | indoor | {A}:wave, {TIGER}:walk",
+  "{TIGER} mở tủ ra, mắt sáng rực như hai ngọn đèn. | indoor | {TIGER}:surprise, {A}:talk",
+  "Một phút sau, tiếng nhai rộn ràng, đồ ăn biến mất từng đĩa. | indoor | {TIGER}:jump, {A}:surprise",
+  "{A} mở tủ ra, bên trong chỉ còn một ngọn đèn nhỏ sáng trưng. | indoor | {A}:cry, {TIGER}:laugh",
+  "{TIGER} gãi đầu xin lỗi và hứa sẽ đi chợ phụ {A} mai này. | indoor | {TIGER}:talk, {A}:laugh | {TIGER}: Mai mình mua đền nhé!")
+E("Hổ Con gầm thử một tiếng: Mít Ướt khóc cả buổi sáng", "Một tiếng gầm làm cả phố hoảng!",
+  "Hổ Con chỉ muốn chào hỏi mà tiếng gầm làm cả khu phố rung chuyển. Bạn có sợ tiếng động lớn không? Bình luận nhé!",
+  ["#mua2", "#hocon"],
+  "{TIGER} muốn chào {B} thật to cho thân thiện. | park | {TIGER}:wave, {B}:walk",
+  "Nó hít một hơi thật sâu, rồi gầm lên một tiếng rung cả công viên! | park | {TIGER}:talk, {B}:surprise",
+  "{B} hét toáng, ngã ngồi xuống đất và khóc nức nở. | park | {B}:cry, {TIGER}:surprise",
+  "{TIGER} cuống quýt dỗ, nhưng càng dỗ thì {B} càng khóc to. | park | {TIGER}:talk, {B}:cry",
+  "{A} bày cách gầm khẽ thôi, {TIGER} kêu meo meo, ai cũng cười. | park | {TIGER}:laugh, {B}:laugh, {A}:laugh")
+E("Hổ Con sợ sấm chớp: chui đâu cũng bị lộ đuôi", "Hổ Con sợ sấm chớp, trốn đâu?",
+  "Chú hổ con mạnh nhất xóm lại sợ sấm chớp, và cái đuôi thì cứ lòi ra ngoài. Bạn sợ điều gì nhất? Kể nhé!",
+  ["#mua2", "#hocon"],
+  "Trời đang trong xanh bỗng kéo mây đen, sấm ầm ầm vang lên. | rain | {TIGER}:surprise",
+  "{TIGER} chui tọt vào gầm ghế, run như cầy sấy. | rain | {TIGER}:sit",
+  "{A} đi ngang qua, thấy cái đuôi vằn vện thò ra khỏi gầm ghế. | rain | {A}:point, {TIGER}:cry",
+  "Sấm lại nổ, {TIGER} nhảy phốc lên, ôm chặt lấy {A}. | rain | {TIGER}:jump, {A}:surprise",
+  "{A} che ô cho cả hai và kể chuyện cười cho đến khi hết mưa. | rain | {A}:laugh, {TIGER}:laugh")
+E("Hổ Con học bơi: sợ nước mà cứ muốn nhảy xuống", "Hổ sợ nước mà vẫn nhảy xuống?",
+  "Hổ Con rất muốn học bơi dù đang sợ nước, và cả nhóm có cách rất bất ngờ để giúp. Bạn biết bơi chưa? Bình luận nhé!",
+  ["#mua2", "#hocon", "#bienxanh"],
+  "Cả nhóm rủ {TIGER} ra biển, nhưng {TIGER} đứng xa sóng cả chục bước. | beach | {TIGER}:cry, {A}:wave",
+  "{PANDA} làm mẫu, nằm ngửa nổi bồng bềnh như một cái phao. | beach | {PANDA}:laugh, {TIGER}:surprise",
+  "{TIGER} thử đặt một chân xuống nước, rồi rụt lại ngay. | beach | {TIGER}:jump, {B}:laugh",
+  "Một con sóng nhỏ ập vào, kéo {TIGER} ngã lăn ra cát. | beach | {TIGER}:fall, {A}:laugh",
+  "{TIGER} ngồi dậy, cười toe: nước mát ghê, cho mình học tiếp! | beach | {TIGER}:laugh, {PANDA}:wave | {TIGER}: Nước mát ghê, học tiếp nào!")
+E("Hổ Con đi lạc giữa phố: nhà mình ở đâu nhỉ?", "Đi lạc rồi, nhà mình đâu?",
+  "Mải đuổi theo một chiếc lá, Hổ Con đi lạc giữa phố và nhớ ra mình chưa thuộc đường về. Bạn từng đi lạc chưa? Kể nhé!",
+  ["#mua2", "#hocon"],
+  "{TIGER} mải đuổi theo một chiếc lá bay, chạy mãi ra khỏi xóm. | street | {TIGER}:run",
+  "Dừng lại nhìn quanh, ngã tư nào cũng na ná nhau. | street | {TIGER}:think",
+  "Trời tối dần, {TIGER} ngồi xuống vỉa hè, nước mắt lưng tròng. | street | {TIGER}:cry",
+  "{B} đi ngang qua, nghe tiếng nức nở liền chạy lại hỏi han. | street | {B}:surprise, {TIGER}:cry",
+  "{B} nắm tay dẫn {TIGER} về, cả xóm đã đứng chờ sẵn ở cổng. | street | {B}:wave, {TIGER}:jump, {A}:wave")
+E("Cáo lén làm bánh tặng Hổ Con: bí mật bị lộ vì mùi thơm", "Cáo lén làm bánh, ai biết không?",
+  "Cáo đã đổi tính, nhưng việc tốt vẫn muốn làm lén. Bạn có bao giờ làm việc tốt thầm lặng không? Bình luận nhé!",
+  ["#mua2", "#caolauca"],
+  "{FOX} đóng kín cửa bếp, lén làm một mẻ bánh thật to. | indoor | {FOX}:talk",
+  "Mùi bánh thơm bay tận ra ngõ, kéo {TIGER} bước tới. | indoor | {TIGER}:walk, {FOX}:surprise",
+  "{FOX} hốt hoảng giấu bánh ra sau lưng, mặt đỏ bừng. | indoor | {FOX}:surprise, {TIGER}:point",
+  "{TIGER} cười: bạn làm bánh tặng mình đúng không? Mình ngửi thấy hết rồi! | indoor | {TIGER}:laugh, {FOX}:cry",
+  "{FOX} gãi đầu đưa cả khay bánh, hai bạn chia nhau ăn vui vẻ. | indoor | {FOX}:laugh, {TIGER}:jump")
+E("Thi ăn bánh bao: Gấu Trúc và Hổ Con ai thắng?", "Thi ăn bánh bao: ai thắng đây?",
+  "Hai đối thủ ăn khỏe nhất xóm đối đầu, và kết quả không ai ngờ tới. Bạn đoán ai thắng? Bình luận dự đoán nhé!",
+  ["#mua2", "#hocon"],
+  "{PIG} bày mười hai cái bánh bao lên bàn, hô vang: bắt đầu! | indoor | {PIG}:point, {PANDA}:jump, {TIGER}:jump",
+  "Cả hai ăn như gió, bánh bao biến mất từng cái một. | indoor | {PANDA}:laugh, {TIGER}:laugh",
+  "Còn một cái cuối cùng, hai bạn cùng chộp, giằng co không ai chịu thua. | indoor | {PANDA}:surprise, {TIGER}:surprise",
+  "Cái bánh bị xé làm đôi, mỗi người cầm một nửa. | indoor | {PANDA}:fall, {TIGER}:fall, {PIG}:laugh",
+  "{PIG} tuyên bố: hòa nhau, cả hai cùng thắng! Hai bạn ôm nhau cười. | indoor | {PIG}:laugh, {PANDA}:laugh, {TIGER}:laugh")
+E("Hổ Con đau bụng: Thỏ Bông thám tử đi tìm thủ phạm", "Hổ Con đau bụng, thủ phạm là ai?",
+  "Thám tử Thỏ Bông điều tra vụ đau bụng bí ẩn và thủ phạm khiến ai cũng bật cười. Bạn đã bao giờ ăn no đến phát ốm chưa? Kể nhé!",
+  ["#mua2", "#thamtu"],
+  "{TIGER} ôm bụng rên rỉ, cả xóm lo lắng chạy tới. | indoor | {TIGER}:cry, {A}:surprise",
+  "{RABBIT} đeo kính thám tử, lật từng dấu vết trong bếp. | indoor | {RABBIT}:think, {A}:point",
+  "Vỏ bánh bao, vỏ chuối, hạt dưa rơi vãi khắp nơi. | indoor | {RABBIT}:point, {B}:surprise",
+  "{RABBIT} đọc lại sổ tay, rồi chỉ thẳng vào {TIGER}: thủ phạm là bạn! | indoor | {RABBIT}:point, {TIGER}:surprise | {RABBIT}: Thủ phạm chính là bạn đấy!",
+  "{TIGER} gục mặt hứa sẽ ăn từ từ thôi, cả nhà phá lên cười. | indoor | {TIGER}:cry, {RABBIT}:laugh, {A}:laugh")
+E("Tiệc chào mừng Hổ Con: ai gõ cửa lúc nửa đêm?", "Nửa đêm ai gõ cửa nhà Hổ Con?",
+  "Bữa tiệc chào mừng vui nhất xóm lại kết thúc bằng một tiếng gõ cửa bí ẩn lúc nửa đêm. Bạn đoán ai đang đứng ngoài cửa? Bình luận nhé!",
+  ["#mua2", "#hocon"],
+  "Cả xóm tụ họp mừng {TIGER} chính thức trở thành hàng xóm. | indoor | {PANDA}:wave, {A}:clap, {TIGER}:jump",
+  "{TIGER} cảm động khóc òa, nước mắt rơi xuống cả đĩa bánh. | indoor | {TIGER}:cry, {A}:laugh",
+  "{NOI} chống gậy bước vào, mỉm cười thông báo Tết sắp đến rồi! | indoor | {NOI}:wave, {A}:jump | {NOI}: Tết sắp đến rồi, các cháu ơi!",
+  "Tiệc tan, cả xóm về ngủ, khu phố im lặng như tờ. | night | {A}:sit",
+  "Lúc nửa đêm, có tiếng cốc cốc cốc, ai đó đang gõ cửa nhà {TIGER}! | night | {TIGER}:surprise, {A}:surprise")
+
+# ---------------------------- Mạch 8: Tết đến rồi ----------------------------
+E("Dọn nhà đón Tết: sàn nhà trơn như sân trượt băng", "Lau sàn xong, ai cũng trượt ngã!",
+  "Tết đến thì phải dọn nhà thật sạch, và cái sàn bóng loáng khiến cả nhà ngã lăn. Bạn có hay dọn nhà ngày Tết không? Bình luận nhé!",
+  ["#mua2", "#tet"],
+  "Sáng nay cả nhà dọn dẹp đón Tết, {A} giành phần lau sàn. | indoor | {A}:walk",
+  "{A} lau đi lau lại, sàn bóng đến mức soi được cả mặt. | indoor | {A}:jump",
+  "{B} bước vào, trượt một đường dài như đang trượt băng. | indoor | {B}:fall, {A}:surprise",
+  "{TIGER} chạy tới đỡ, nhưng cũng trượt luôn, cả hai lăn tròn. | indoor | {TIGER}:fall, {B}:cry",
+  "Cuối cùng cả nhà thích quá, biến sàn nhà thành sân trượt luôn! | indoor | {A}:laugh, {B}:laugh, {TIGER}:laugh")
+E("Đi chợ hoa: Gấu Trúc ôm nhầm cây quất khổng lồ", "Gấu Trúc ôm cây quất to bằng nhà!",
+  "Đi chợ hoa Tết mà chọn nhầm cây quất khổng lồ, và cả nhóm chật vật đưa nó về. Nhà bạn Tết chưng hoa gì? Bình luận nhé!",
+  ["#mua2", "#tet"],
+  "Chợ hoa Tết đông vui, ai cũng chọn hoa mai hoa đào thật đẹp. | street | {A}:walk, {PANDA}:walk",
+  "{PANDA} nhìn thấy một cây quất sai trĩu quả, thích mê. | street | {PANDA}:jump, {A}:point",
+  "Cây quất to quá, {PANDA} ôm không nổi, đội lên cả đầu. | street | {PANDA}:fall, {A}:surprise",
+  "Cây quất che kín mắt, {PANDA} đi một bước là đụng một gian hàng. | street | {PANDA}:walk, {B}:cry",
+  "Cuối cùng cả nhóm xúm vào khiêng về, cây quất chiếm hết phòng khách. | street | {A}:laugh, {PANDA}:laugh, {B}:laugh")
+E("Gói bánh chưng: cái bánh méo mó nhất xóm", "Bánh chưng gì mà méo xẹo?",
+  "Lần đầu gói bánh chưng, cái bánh méo như bàn chân, nhưng lại là cái ngon nhất. Nhà bạn có gói bánh chưng không? Kể nhé!",
+  ["#mua2", "#tet", "#banhchung"],
+  "{PIG} dạy cả xóm gói bánh chưng, ai cũng hăng hái. | indoor | {PIG}:talk, {A}:jump",
+  "{A} gói lá dong ngược xuôi, buộc dây đến rối cả tay. | indoor | {A}:sit",
+  "{B} gói xong cái bánh méo xẹo, tròn một góc, vuông một góc. | indoor | {B}:laugh, {PIG}:surprise",
+  "{PIG} nhìn thấy, không nhịn được cười, nhưng vẫn cho vào nồi. | indoor | {PIG}:laugh, {B}:cry",
+  "Nồi vừa mở, cái bánh méo lại là cái thơm ngon nhất! | indoor | {B}:jump, {PIG}:surprise")
+E("Canh nồi bánh chưng giữa đêm: ngủ gật là hỏng việc", "Canh nồi bánh chưng giữa đêm!",
+  "Canh nồi bánh chưng thâu đêm tưởng dễ mà khó hơn nghĩ. Bạn có từng thức đêm canh nồi bánh chưng không? Bình luận nhé!",
+  ["#mua2", "#tet", "#banhchung"],
+  "Đêm khuya, {A} và {TIGER} ngồi canh nồi bánh chưng bên bếp lửa. | night | {A}:sit, {TIGER}:sit",
+  "{A} hứa không ngủ, mắt mở thao láo nhìn ngọn lửa. | night | {A}:talk",
+  "Chỉ vài phút sau, {A} gục xuống, ngáy khò khò. | night | {A}:sit, {TIGER}:laugh",
+  "{TIGER} cũng gật gù rồi ngủ, nước trong nồi cạn dần. | night | {TIGER}:sit, {A}:sit",
+  "{NOI} dậy uống nước, thấy nồi sắp cạn liền châm thêm nước, mỉm cười. | night | {NOI}:laugh, {A}:sit")
+E("Lì xì năm mới: Bé Na giấu phong bao ở đâu mất rồi?", "Phong bao lì xì biến mất!",
+  "Nhận lì xì xong cất kỹ quá nên tìm mãi không thấy, và nơi cất khiến cả nhà bật cười. Bạn hay cất lì xì ở đâu? Kể nhé!",
+  ["#mua2", "#tet", "#lixi"],
+  "{NA} nhận được ba phong bao đỏ thắm, cười tít cả mắt. | indoor | {NA}:jump, {NOI}:laugh",
+  "{NA} sợ mất nên cất vào một chỗ thật kín, kín đến mức quên luôn. | indoor | {NA}:think",
+  "Đến lúc muốn mua kẹo, {NA} lục tung cả nhà mà không thấy phong bao đâu. | indoor | {NA}:cry, {A}:surprise",
+  "{A} giúp tìm kiếm khắp nơi, từ gầm giường đến nồi cơm. | indoor | {A}:walk, {NA}:cry",
+  "Hóa ra phong bao nằm ngay trong đôi dép {NA} đang đi! | indoor | {NA}:surprise, {A}:laugh")
+E("Tập múa lân: ai ở trong đầu lân thì sợ nhất", "Múa lân mà đầu lân chạy mất!",
+  "Tập múa lân tưởng dễ mà đầu lân và đuôi lân cứ chạy mỗi nơi một ngả. Bạn đã xem múa lân chưa? Bình luận nhé!",
+  ["#mua2", "#tet", "#mualan"],
+  "Cả xóm tập múa lân, {DOG} nhận phần đầu lân, mừng rơn. | park | {DOG}:jump, {A}:clap",
+  "{TIGER} ở phần đuôi lân, chân to quá nên cứ đạp lên chân {DOG}. | park | {TIGER}:walk, {DOG}:fall",
+  "Con lân quay trái, quay phải, rồi cuộn tròn như cuộn len. | park | {DOG}:jump, {TIGER}:fall",
+  "{A} đánh trống, nhịp trống làm con lân nhảy dựng lên. | park | {A}:clap, {DOG}:jump",
+  "Cuối cùng cả hai nhảy khớp nhịp, con lân đẹp lộng lẫy, cả xóm vỗ tay. | park | {DOG}:dance, {TIGER}:dance, {B}:clap")
+E("Mèo Mướp đi chúc Tết: ngủ gật ngay trong phong bao", "Mèo Mướp chúc Tết mà ngủ gật!",
+  "Mèo Mướp lười đến mức đi chúc Tết cũng ngủ gật ngay giữa đường. Bạn có hay ngủ nướng ngày Tết không? Bình luận nhé!",
+  ["#mua2", "#tet", "#meomuop"],
+  "{CAT} mặc áo mới đi chúc Tết, vừa đi vừa ngáp dài. | street | {CAT}:walk",
+  "Đến nhà đầu tiên, {CAT} chưa kịp chúc đã dụi mắt lim dim. | street | {CAT}:sit, {A}:surprise",
+  "Nhà thứ hai, {CAT} nằm lăn ra thảm ngủ khò khò. | indoor | {CAT}:sit, {B}:point",
+  "Nhà thứ ba, mọi người tưởng {CAT} là một cái gối bông nên đặt sách lên. | indoor | {CAT}:sit, {A}:laugh",
+  "Về nhà, {CAT} mới nhớ chưa chúc ai, nhưng nhận được ba phong bao. | indoor | {CAT}:surprise, {NOI}:laugh")
+E("Mâm ngũ quả bí ẩn: ai ăn mất quả xoài?", "Mâm ngũ quả mất một quả!",
+  "Mâm ngũ quả vừa bày xong đã mất đi một quả, và thủ phạm để lại dấu vết rất dễ thương. Nhà bạn mâm ngũ quả có gì? Bình luận nhé!",
+  ["#mua2", "#tet", "#thamtu"],
+  "{NOI} bày xong mâm ngũ quả đẹp như tranh rồi đi nghỉ. | indoor | {NOI}:talk",
+  "Vừa quay lại, mâm chỉ còn bốn loại quả, mất đúng quả xoài. | indoor | {NOI}:surprise, {RABBIT}:think",
+  "{RABBIT} soi kính lúp, tìm thấy dấu chân nhỏ xíu trên bàn. | indoor | {RABBIT}:point, {A}:surprise",
+  "Dấu chân dẫn tới sau tủ, nơi {MOUSE} đang ôm quả xoài ngủ say. | indoor | {MOUSE}:sit, {RABBIT}:point",
+  "{NOI} cười: thôi cho nó quả xoài, ông cắt thêm quả khác. Cả nhà ăn cùng. | indoor | {NOI}:laugh, {MOUSE}:laugh")
+E("Đêm giao thừa: Ông Nội biến mất ngay lúc pháo hoa", "Giao thừa mà Ông Nội đâu rồi?",
+  "Đêm giao thừa vui nhất năm lại thiếu mất Ông Nội, và cả nhóm lần theo dấu vết đến một nơi bất ngờ. Bạn đón giao thừa cùng ai? Kể nhé!",
+  ["#mua2", "#tet", "#giaothua"],
+  "Đêm giao thừa, cả xóm tụ họp ngoài sân chờ pháo hoa. | night | {A}:wave, {B}:wave",
+  "Còn một phút nữa, {A} chợt nhận ra không thấy {NOI} đâu cả. | night | {A}:surprise, {B}:cry",
+  "Cả nhóm chia nhau đi tìm, vừa chạy vừa gọi tên ông. | night | {A}:run, {B}:run",
+  "{RABBIT} thấy dấu giày dẫn tới cổng sau, nơi đèn lồng sáng lung linh. | night | {RABBIT}:point, {A}:walk",
+  "Ở đó, {NOI} đang cầm một nhành mai nở đúng lúc pháo hoa nổ tung! | night | {NOI}:laugh, {A}:jump")
+E("Nhành mai nở đúng giao thừa: bức thư lạ nằm dưới gốc", "Dưới gốc mai có bức thư lạ!",
+  "Giao thừa vừa qua, dưới gốc mai nở hoa có một bức thư lạ gửi cho cả nhóm. Bạn đoán ai viết thư? Bình luận nhé!",
+  ["#mua2", "#tet", "#giaothua"],
+  "Pháo hoa tắt dần, cả xóm ngắm nhành mai nở rộ trong đêm. | night | {A}:sit, {B}:sit",
+  "{NOI} bảo, cây mai này ông trồng từ lúc nhỏ, đợi đúng đêm nay mới nở. | night | {NOI}:talk, {A}:surprise",
+  "{TIGER} nhặt được một phong thư cũ dưới gốc cây, chữ viết nghiêng nghiêng. | night | {TIGER}:point, {B}:surprise",
+  "{A} mở thư, chỉ có một dòng: hãy tìm chiếc diều đầu tiên của ông. | night | {A}:think, {NOI}:laugh",
+  "{NOI} chỉ mỉm cười không nói gì, bí mật được giữ đến cùng. | night | {NOI}:laugh, {A}:surprise")
+
+# ---------------------------- Mạch 9: Xuân rộn ràng ----------------------------
+E("Thả diều đầu xuân: diều kéo Tí Tếu bay lên trời", "Diều kéo cả người bay lên trời!",
+  "Chiếc diều cũ của Ông Nội to và khỏe đến mức kéo cả người bay lên. Bạn từng thả diều chưa? Bình luận nhé!",
+  ["#mua2", "#thadieu"],
+  "{A} mang chiếc diều cũ của {NOI} ra công viên thả thử. | park | {A}:walk",
+  "Diều gặp gió, bay vút lên cao, căng dây như dây cung. | park | {A}:jump",
+  "Gió mạnh quá, {A} bị kéo chạy theo, chân sắp rời khỏi mặt đất. | park | {A}:run, {B}:surprise",
+  "{B} và {TIGER} chạy tới ôm chặt lấy {A}, cả ba chạy vòng vòng. | park | {B}:run, {TIGER}:run",
+  "Cuối cùng dây đứt, diều bay mất, nhưng cả nhóm cười ngặt nghẽo. | park | {A}:laugh, {B}:laugh, {TIGER}:laugh")
+E("Hội chợ xuân: trò ném vòng khó nhất thế giới", "Ném vòng mãi vẫn không trúng!",
+  "Trò ném vòng nhìn thì dễ mà ném mãi không trúng, cho đến khi có người nghĩ ra mẹo. Bạn chơi trò gì ở hội chợ xuân? Kể nhé!",
+  ["#mua2", "#hoichoxuan"],
+  "Hội chợ xuân rực rỡ đèn lồng, {A} nhắm trúng gian ném vòng. | street | {A}:point",
+  "{A} ném mười chiếc vòng, chiếc nào cũng bay lệch sang một bên. | street | {A}:fall, {B}:laugh",
+  "{B} thử, vòng bay thẳng lên trời rồi rơi trúng đầu {A}. | street | {B}:surprise, {A}:cry",
+  "{RABBIT} tính toán rồi ném nhẹ nhàng, vòng rơi gọn vào cột. | street | {RABBIT}:jump, {A}:surprise",
+  "{RABBIT} tặng giải thưởng cho {A}, cả hai chia nhau con gấu bông. | street | {RABBIT}:laugh, {A}:jump")
+E("Dã ngoại ở công viên: kiến cũng muốn ăn cùng", "Đại quân kiến đến dự picnic!",
+  "Picnic đang vui thì cả đội kiến kéo đến dự tiệc, và cách giải quyết khiến ai cũng phì cười. Bạn mang gì đi picnic? Bình luận nhé!",
+  ["#mua2", "#picnic"],
+  "Cả nhóm trải thảm picnic dưới gốc cây, bày đầy bánh trái. | park | {A}:sit, {PANDA}:sit, {B}:sit",
+  "{PANDA} cắn miếng đầu tiên, rồi cắn miếng thứ hai, đĩa trống ngay. | park | {PANDA}:laugh, {B}:surprise",
+  "Một hàng kiến dài bò lên thảm, mang theo từng mẩu bánh đi. | park | {B}:cry, {A}:point",
+  "{TIGER} định gầm đuổi, nhưng kiến chẳng sợ mà còn leo lên đầu. | park | {TIGER}:surprise, {A}:laugh",
+  "Cả nhóm chia nửa bánh cho kiến rồi ăn cùng nhau, vui như hội. | park | {A}:laugh, {B}:laugh, {PANDA}:laugh")
+E("Mưa xuân bất chợt: một chiếc ô, năm người chen chúc", "Một chiếc ô, năm người chen chúc!",
+  "Mưa xuân bất chợt mà chỉ có đúng một chiếc ô, và cách chia ô của cả nhóm thật có một không hai. Nếu là bạn, bạn sẽ làm gì? Bình luận nhé!",
+  ["#mua2", "#muaxuan"],
+  "Trời đang nắng bỗng mưa xuân ập xuống, cả nhóm chạy loạn. | rain | {A}:run, {B}:run, {PANDA}:run",
+  "Chỉ có {A} mang một chiếc ô nhỏ xíu, năm người chen chúc. | rain | {A}:surprise, {B}:cry",
+  "{PANDA} chiếm hết một nửa ô, những người còn lại ướt sũng. | rain | {PANDA}:laugh, {B}:cry",
+  "Cả nhóm đứng sát nhau, đi từng bước theo nhịp một hai. | rain | {A}:walk, {B}:walk, {PANDA}:walk",
+  "Về đến nhà thì mưa tạnh, cả bọn ướt như chuột lột mà cười vang. | rain | {A}:laugh, {B}:laugh, {PANDA}:laugh")
+E("Lớp vẽ của Cô Giáo Hoa: bức tranh của Gấu Trúc là gì?", "Bức tranh này vẽ cái gì vậy?",
+  "Bức tranh của Gấu Trúc làm cả lớp đứng hình, vì chẳng ai đoán ra đó là gì. Bạn đoán đó là gì? Bình luận nhé!",
+  ["#mua2", "#hocve"],
+  "{GV} ra đề: hôm nay các em hãy vẽ khu phố của mình! | indoor | {GV}:talk, {A}:jump",
+  "{A} vẽ nhà cửa ngay ngắn, {B} vẽ hoa lá rực rỡ. | indoor | {A}:sit, {B}:sit",
+  "{PANDA} vẽ một đống nét xoắn xuýt, màu đen màu trắng chen nhau. | indoor | {PANDA}:think, {GV}:surprise",
+  "{GV} hỏi em vẽ gì thế? {PANDA} đáp: vẽ bụng đói của em! | indoor | {GV}:surprise, {PANDA}:laugh | {PANDA}: Em vẽ bụng đói của em!",
+  "Cả lớp cười ngặt nghẽo, nhưng ai cũng thấy bức tranh có hồn. | indoor | {GV}:laugh, {A}:laugh, {B}:laugh")
+E("Chuột Nhắt mất miếng phô mai: Thỏ Bông thám tử vào cuộc", "Miếng phô mai biến mất!",
+  "Miếng phô mai quý nhất của Chuột Nhắt biến mất, và thủ phạm là một người ai cũng quen. Bạn đoán ai? Bình luận nhé!",
+  ["#mua2", "#thamtu"],
+  "{MOUSE} khóc òa vì miếng phô mai để dành đã biến mất. | indoor | {MOUSE}:cry, {RABBIT}:surprise",
+  "{RABBIT} đeo kính, soi từng góc nhà, tìm dấu vết. | indoor | {RABBIT}:think",
+  "Trên sàn có vài vụn phô mai, dẫn ra sau cánh cửa. | indoor | {RABBIT}:point, {MOUSE}:surprise",
+  "Ở đó, {CAT} đang nằm ngủ, bụng căng tròn, miệng còn dính vụn. | indoor | {CAT}:sit, {RABBIT}:point",
+  "{CAT} xin lỗi, hứa đền phô mai, và {MOUSE} tha thứ ngay. | indoor | {CAT}:cry, {MOUSE}:laugh")
+E("Thi chạy mùa xuân: Bé Na bất ngờ về nhất", "Bé Na bất ngờ về nhất!",
+  "Cả xóm thi chạy mùa xuân, và người về nhất lại là người nhỏ nhất, nhờ một mẹo nhỏ. Bạn có hay chạy buổi sáng không? Bình luận nhé!",
+  ["#mua2", "#thichay"],
+  "Sáng mùa xuân, cả xóm xếp hàng trên đường chạy dài. | park | {A}:run, {DOG}:run, {TIGER}:run",
+  "Súng hiệu nổ, {DOG} và {TIGER} lao vút đi như tên bắn. | park | {DOG}:run, {TIGER}:run",
+  "{NA} chạy chậm hơn, nhưng cứ đều đều từng bước một. | park | {NA}:walk",
+  "Hai bạn kia chạy quá nhanh, tông vào nhau ngã chổng vó ngay vạch đích. | park | {DOG}:fall, {TIGER}:fall",
+  "{NA} nhẹ nhàng bước qua vạch, cả xóm reo lên, {NA} thắng! | park | {NA}:jump, {A}:clap")
+E("Cả xóm dọn công viên: rác biết đi chơi trốn tìm", "Cả xóm dọn công viên cuối tuần!",
+  "Cả khu phố cùng dọn công viên và tìm ra một thứ không ai ngờ nằm dưới đống lá. Bạn có tham gia dọn dẹp bao giờ chưa? Bình luận nhé!",
+  ["#mua2", "#dondep"],
+  "Sáng cuối tuần, cả xóm cầm chổi, cầm xẻng đến dọn công viên. | park | {A}:wave, {BV}:wave",
+  "{BV} chia khu vực, ai cũng vừa làm vừa hát vang. | park | {BV}:point, {A}:dance",
+  "{PANDA} nhặt rác chậm chạp vì cứ dừng lại ăn trái cây rơi. | park | {PANDA}:sit, {A}:laugh",
+  "{DOG} đào bới đống lá và sủa lên: dưới này có hộp gì đó! | park | {DOG}:jump, {A}:surprise",
+  "Cả nhóm vây quanh chiếc hộp gỗ nhỏ, bên trên khắc tên Ông Nội. | park | {A}:surprise, {DOG}:surprise")
+E("Hộp gỗ của Ông Nội: bên trong chiếc diều đầu tiên", "Hộp gỗ cũ giấu chiếc diều đầu tiên!",
+  "Bí mật mà Ông Nội giấu bao năm cuối cùng cũng được mở ra, ai cũng xúc động. Bạn có món đồ cũ nào đáng nhớ không? Kể nhé!",
+  ["#mua2", "#ongnoi"],
+  "{NOI} nhìn chiếc hộp gỗ, đôi mắt ông long lanh xúc động. | park | {NOI}:surprise, {A}:wave",
+  "{A} đặt hộp vào tay ông: ông mở ra đi ạ! | park | {A}:talk, {NOI}:think | {A}: Ông mở ra đi ạ!",
+  "Bên trong là chiếc diều đầu tiên ông làm từ ngày còn bé. | park | {NOI}:laugh, {B}:surprise",
+  "Ông kể chuyện hồi nhỏ, cả nhóm ngồi quanh nghe say mê. | park | {NOI}:talk, {A}:sit, {B}:sit",
+  "Ông đưa diều cho {A}: cháu giữ nhé, nhớ thả cho bay thật cao. | park | {NOI}:wave, {A}:jump")
+E("Bưu kiện lạ gửi cho Tí Tếu: người gửi là ai?", "Bưu kiện lạ gửi đến cho Tí Tếu!",
+  "Mùa 2 khép lại bằng một bưu kiện kỳ lạ gửi đến nhà Tí Tếu, và người gửi khiến ai cũng bất ngờ. Bạn đoán trong đó có gì? Bình luận nhé!",
+  ["#mua2", "#mua3"],
+  "Một chú bưu tá gõ cửa nhà {A}, tay ôm một bưu kiện kỳ lạ. | street | {A}:surprise",
+  "Bưu kiện nặng trịch, không có tên người gửi, chỉ có một dấu vẽ tay. | street | {A}:think, {B}:point",
+  "Cả nhóm xúm lại, {RABBIT} soi kính lúp: nét chữ này quen quen! | street | {RABBIT}:think, {A}:surprise",
+  "Gói quà bỗng kêu tích tắc, rung lên bần bật. | street | {A}:fall, {B}:cry",
+  "{A} run run mở nắp: bên trong có một tấm bản đồ. Hẹn Mùa 3! | street | {A}:wave, {RABBIT}:wave")
