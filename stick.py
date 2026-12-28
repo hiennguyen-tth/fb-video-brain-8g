@@ -1810,7 +1810,7 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
                 if ch["enter"] is not None and not ch.get("from_box"):
                     cx += (1 - smooth((lt - te) / 0.5)) * (-1 if ch["side"] != "right" else 1) * W * 0.4
                 kind0 = species(ch["name"])
-                s_c = s if kind0 == "human" else s_an
+                s_c = s if kind0 == "human" else s_an * ((0.62 if n > 1 else 0.8) if kind0 == "mouse" else 1)   # chuột phải bé hơn hẳn các bạn
                 mg = 110 + (1.5 * s if kind0 == "human" else 2.4 * 1.3 * s_c)   # cách mép >= 110px (vùng an toàn Reels)
                 cx = min(max(cx, mg), W - mg)
                 st_.append({"s": s_c, "cx": cx, "facing": facing, "act": act, "prev": prev_act, "lt_act": lt - seg_t, "ci": ci, "ch": ch,
@@ -1858,10 +1858,10 @@ def make_story(story, out_dir, voice=True, seed=None, name="story"):
                 tt = state["lt_act"] + ci * 0.37
                 gy = ground + state.get("dy", 0.0)
                 if not state.get("dy"):
-                    sw_ = 1.8 * s if kind == "human" else 3.0 * s_an
+                    sw_ = 1.8 * s if kind == "human" else 3.0 * state["s"]
                     dr.ellipse([cx - sw_, ground - 10, cx + sw_, ground + 22], fill=mix(img.getpixel((int(min(max(cx, 0), W - 1)), min(H - 1, ground + 30))), (0, 0, 0), 0.3))
                 if kind != "human":
-                    head, hr = draw_animal(dr, kind, cx - facing * 0.3 * s_an, gy, s_an, PALETTE[ch["color"]], act, tt, facing, mouth)
+                    head, hr = draw_animal(dr, kind, cx - facing * 0.3 * state["s"], gy, state["s"], PALETTE[ch["color"]], act, tt, facing, mouth)
                     top = (head[0], head[1] - hr - 6)
                 else:
                     pose = act_pose(act, tt)

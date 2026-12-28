@@ -44,9 +44,17 @@ RULES = [
     ("stone", _rx("hòn đá"), "ground"),
     ("basket", _rx("mớ rau", "rau", "hành", "mắm"), "front"),
     ("ball", _rx("quả bóng"), "ground"),
+    ("map", _rx("bản đồ"), "front"),
+    ("letter", _rx("lá thư", "bức thư", "phong thư", "chai thư"), "front"),
+    ("key", _rx("chìa khóa"), "front"),
+    ("lantern", _rx("đèn lồng"), "front"),
+    ("kite", _rx("diều"), "over"),
+    ("tent", re.compile(r"(?<!\w)lều(?!\w)(?!\s+(?:sập|sụp|xẹp|bay|đáp))"), "side"),
+    ("boat", re.compile(r"(?<!\w)(?:chiếc|con)?\s*thuyền(?!\w)(?!\s+giấy)"), "side"),
+    ("campfire", _rx("lửa trại", "đống lửa", "bếp lửa"), "side"),
 ]
 WHERE = {name: where for name, _, where in RULES}
-BIG = {"bus", "fridge", "bed", "window", "clock"}
+BIG = {"bus", "fridge", "bed", "window", "clock", "tent", "boat"}
 
 
 # "quên mang ô", "không có ô", "chưa có tiền"... : đồ vật KHÔNG có mặt, không được vẽ
@@ -588,20 +596,96 @@ def bus(dr, x, y, u, t):
     _shine(dr, [(x - 280 * u, y - 238 * u + bob), (x - 120 * u, y - 238 * u + bob)], u, w=8, col=(255, 236, 160))
 
 
-DRAW = {"umbrella": umbrella, "box": box, "gift": lambda dr, x, y, u, t, **k: box(dr, x, y, u, t, gift=True, **k), "fish": fish,
+def map_(dr, x, y, u, t):
+    _poly(dr, [(x - 105 * u, y - 150 * u), (x - 35 * u, y - 168 * u), (x + 35 * u, y - 150 * u), (x + 105 * u, y - 168 * u),
+               (x + 105 * u, y - 18 * u), (x + 35 * u, y), (x - 35 * u, y - 18 * u), (x - 105 * u, y)], (244, 214, 150), u)
+    for dx, y0, y1 in ((-35, -168, -18), (35, -150, 0)):   # nếp gấp
+        dr.line([(x + dx * u, y + y0 * u), (x + dx * u, y + y1 * u)], fill=(206, 168, 100), width=max(3, 5 * u))
+    for a, b in ((-82, -46), (-58, -66), (-32, -72), (-8, -92), (18, -98)):   # đường đi chấm chấm
+        dr.ellipse([x + a * u - 6 * u, y + b * u - 6 * u, x + a * u + 6 * u, y + b * u + 6 * u], fill=(130, 84, 48))
+    for sg in (1, -1):   # dấu X đỏ
+        dr.line([(x + 48 * u, y - (110 - 18 * sg) * u), (x + 84 * u, y - (110 + 18 * sg) * u)], fill=(222, 44, 56), width=max(4, 12 * u))
+
+
+def letter(dr, x, y, u, t):
+    _rect(dr, x - 88 * u, y - 116 * u, x + 88 * u, y, (255, 250, 236), u, r=int(8 * u))
+    dr.line([(x - 84 * u, y - 112 * u), (x, y - 46 * u), (x + 84 * u, y - 112 * u)], fill=OUT, width=_ow(u), joint="curve")
+    _ell(dr, x - 18 * u, y - 64 * u, x + 18 * u, y - 28 * u, (226, 60, 72), u)
+
+
+def key(dr, x, y, u, t):
+    gold = (246, 194, 56)
+    _rect(dr, x - 20 * u, y - 62 * u, x + 90 * u, y - 40 * u, gold, u)
+    for dx in (48, 72):
+        _rect(dr, x + dx * u, y - 44 * u, x + (dx + 15) * u, y - 14 * u, gold, u)
+    _ell(dr, x - 92 * u, y - 90 * u, x - 14 * u, y - 12 * u, gold, u)
+    _ell(dr, x - 68 * u, y - 66 * u, x - 38 * u, y - 36 * u, (120, 86, 40), u)
+
+
+def lantern(dr, x, y, u, t):
+    dr.line([(x, y - 210 * u), (x, y - 160 * u)], fill=(110, 70, 40), width=max(4, 8 * u))
+    _ell(dr, x - 74 * u, y - 156 * u, x + 74 * u, y - 36 * u, (232, 52, 52), u)
+    for k in (44, 14):
+        dr.arc([x - k * u, y - 154 * u, x + k * u, y - 38 * u], 0, 360, fill=(255, 196, 70), width=max(3, 5 * u))
+    for a, b in ((-168, -150), (-42, -24)):
+        _rect(dr, x - 36 * u, y + a * u, x + 36 * u, y + b * u, (255, 204, 60), u)
+    for dx in (-14, 0, 14):
+        dr.line([(x + dx * u, y - 22 * u), (x + dx * u, y + 20 * u)], fill=(255, 170, 40), width=max(3, 6 * u))
+
+
+def kite(dr, x, y, u, t):   # (x, y) = đỉnh đầu người thả, diều bay chếch phía trên
+    sw = 10 * u * math.sin(t * 2.4)
+    cx, cy = x + 60 * u + sw, y - 170 * u
+    dr.line([(cx, cy + 90 * u), (x + 45 * u, y - 40 * u), (x + 20 * u, y + 30 * u)], fill=(250, 250, 250), width=max(3, 5 * u), joint="curve")
+    top, rt, bt, lf, c = (cx, cy - 110 * u), (cx + 82 * u, cy - 15 * u), (cx, cy + 95 * u), (cx - 82 * u, cy - 15 * u), (cx, cy - 15 * u)
+    for pts, col in (((top, rt, c), (255, 120, 90)), ((rt, bt, c), (255, 206, 70)), ((bt, lf, c), (90, 190, 240)), ((lf, top, c), (120, 210, 120))):
+        dr.polygon(list(pts), fill=col)
+    dr.line([top, rt, bt, lf, top], fill=OUT, width=_ow(u), joint="curve")
+
+
+def tent(dr, x, y, u, t):
+    c = (64, 168, 226)
+    _poly(dr, [(x, y - 330 * u), (x + 230 * u, y), (x - 230 * u, y)], c, u)
+    dr.polygon([(x, y - 318 * u), (x + 218 * u, y - 5 * u), (x + 110 * u, y - 5 * u)], fill=_dk(c, 0.18))
+    _poly(dr, [(x, y - 215 * u), (x + 88 * u, y), (x - 88 * u, y)], (44, 60, 92), u)
+    _poly(dr, [(x, y - 215 * u), (x - 88 * u, y), (x - 128 * u, y)], (255, 214, 92), u)
+    _poly(dr, [(x, y - 400 * u), (x + 66 * u, y - 376 * u), (x, y - 352 * u)], (238, 76, 84), u)
+    dr.line([(x, y - 402 * u), (x, y - 325 * u)], fill=OUT, width=_ow(u))
+
+
+def boat(dr, x, y, u, t):
+    b = 5 * u * math.sin(t * 2.2)
+    dr.line([(x, y - 370 * u + b), (x, y - 90 * u + b)], fill=(120, 78, 46), width=max(5, 13 * u))
+    _poly(dr, [(x + 14 * u, y - 360 * u + b), (x + 165 * u, y - 130 * u + b), (x + 14 * u, y - 130 * u + b)], (255, 252, 244), u)
+    _poly(dr, [(x - 14 * u, y - 310 * u + b), (x - 14 * u, y - 130 * u + b), (x - 120 * u, y - 130 * u + b)], (240, 88, 88), u)
+    _poly(dr, [(x - 220 * u, y - 100 * u + b), (x + 220 * u, y - 100 * u + b), (x + 150 * u, y + b), (x - 150 * u, y + b)], (196, 126, 70), u)
+    dr.line([(x - 190 * u, y - 62 * u + b), (x + 190 * u, y - 62 * u + b)], fill=(255, 236, 200), width=max(4, 10 * u))
+
+
+def campfire(dr, x, y, u, t):
+    f = 12 * u * math.sin(t * 11)
+    _poly(dr, [(x - 58 * u, y - 24 * u), (x - 50 * u, y - 90 * u), (x - 22 * u, y - 72 * u), (x + f, y - 190 * u), (x + 26 * u, y - 84 * u), (x + 52 * u, y - 104 * u), (x + 58 * u, y - 24 * u)], (250, 112, 40), u)
+    dr.polygon([(x - 32 * u, y - 24 * u), (x - 20 * u, y - 66 * u), (x + f * 0.6, y - 120 * u), (x + 22 * u, y - 62 * u), (x + 32 * u, y - 24 * u)], fill=(255, 214, 80))
+    for a, b in (((-92, -34), (84, 0)), ((92, -34), (-84, 0))):
+        dr.line([(x + a[0] * u, y + a[1] * u), (x + b[0] * u, y + b[1] * u)], fill=OUT, width=int(34 * u))
+        dr.line([(x + a[0] * u, y + a[1] * u), (x + b[0] * u, y + b[1] * u)], fill=(150, 96, 56), width=int(22 * u))
+
+
+DRAW = {"map": map_, "letter": letter, "key": key, "lantern": lantern, "kite": kite, "tent": tent, "boat": boat, "campfire": campfire,
+        "umbrella": umbrella, "box": box, "gift": lambda dr, x, y, u, t, **k: box(dr, x, y, u, t, gift=True, **k), "fish": fish,
         "money": money, "phone": phone, "noodle": noodle, "carrot": carrot, "paper": paper, "trophy": trophy,
         "clock": clock, "fridge": fridge, "bed": bed, "window": window, "dumbbell": dumbbell, "apple": apple,
         "cup": cup, "candy": candy, "piggy": piggy, "egg": egg, "lemon": lemon, "controller": controller,
         "stone": stone, "basket": basket, "ball": ball, "bus": bus}
 
 # phần ảnh nhỏ cần chừa quanh điểm neo (trái, phải, lên, xuống; đơn vị u) và đồ vật có chuyển động theo thời gian t
-_EXT = {"umbrella": (230, 230, 300, 30), "bus": (330, 340, 280, 40), "fridge": (150, 150, 460, 30), "bed": (260, 260, 190, 30),
+_EXT = {"kite": (110, 190, 320, 50), "tent": (250, 250, 420, 30), "boat": (240, 240, 400, 30), "umbrella": (230, 230, 300, 30), "bus": (330, 340, 280, 40), "fridge": (150, 150, 460, 30), "bed": (260, 260, 190, 30),
         "window": (210, 210, 370, 30), "box": (200, 200, 230, 30), "gift": (200, 200, 230, 30), "noodle": (150, 150, 210, 80),
         "money": (130, 150, 120, 30), "cup": (120, 120, 220, 30), "clock": (130, 130, 240, 30), "fish": (130, 130, 140, 30),
         "piggy": (140, 140, 190, 30), "dumbbell": (170, 170, 140, 30), "controller": (130, 130, 110, 30), "candy": (130, 130, 120, 30),
         "egg": (100, 100, 120, 30), "ball": (100, 100, 160, 30)}
 _DEFAULT_EXT = (130, 130, 220, 40)
-_ANIM = {"noodle", "cup", "fish", "phone", "clock", "bus"}
+_ANIM = {"kite", "boat", "campfire", "noodle", "cup", "fish", "phone", "clock", "bus"}
 _cache = {}
 
 
